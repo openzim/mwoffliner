@@ -1,4 +1,5 @@
 import pmap from 'p-map'
+import deepmerge from 'deepmerge'
 import * as logger from '../Logger.js'
 import Downloader from '../Downloader.js'
 import Timer from './Timer.js'
@@ -17,6 +18,16 @@ export function trimPageTitlesBatch(pageTitles: PageTitle[]): PageTitle[] {
   return batch
 }
 
+function extractVariantTitles(page: PageInfo & QueryRet): PageTitle[] {
+  return [...new Set(Object.values(page.varianttitles ?? {}) as PageTitle[])].filter((title) => title !== page.title)
+}
+
+function mergeRedirects(existing: KVS<PageRedirect>, incoming: KVS<PageRedirect>): KVS<PageRedirect> {
+  return deepmerge(existing, incoming, {
+    arrayMerge: (target: PageTitle[], source: PageTitle[]) => [...new Set([...target, ...source])],
+  })
+}
+
 export async function getPagesByTitle(
   pageTitles: PageTitle[],
   purpose: string,
@@ -26,13 +37,11 @@ export async function getPagesByTitle(
 ): Promise<void> {
   let from = 0
   let numThumbnails = 0
+  const redirectTitlesSet = new Set<PageTitle>()
 
   // using async iterator to spawn workers
   await pmap(
-    ','
-      .repeat(Downloader.workers)
-      .split(',')
-      .map((_, i) => i),
+    Array.from({ length: Downloader.workers + 1 }, (_, i) => i),
     async (workerId: number) => {
       while (from < pageTitles.length) {
         const pageTitlesBatch = trimPageTitlesBatch(pageTitles.slice(from))
@@ -49,8 +58,52 @@ export async function getPagesByTitle(
 
         // Retrieve the details and save them in Redis
         const allMwPages = await Downloader.getPagesByTitle(pageTitlesBatch, numThumbnails < 100, purpose !== 'categories')
-        const { numThumbnails: iterThumbnails } = await processPagesAndSaveToRedis(allMwPages, pagesToIgnore, allowedContentModels, categoryTitles)
+        const { numThumbnails: iterThumbnails, redirectTitles: iterRedirectTitles } = await processPagesAndSaveToRedis(
+          allMwPages,
+          pagesToIgnore,
+          allowedContentModels,
+          categoryTitles,
+        )
         numThumbnails += iterThumbnails
+        for (const title of iterRedirectTitles) {
+          redirectTitlesSet.add(title)
+        }
+      }
+    },
+    { concurrency: Downloader.workers },
+  )
+  if (!MediaWiki.validLangVars.length || !redirectTitlesSet.size) return
+  const redirectTitles = [...redirectTitlesSet]
+  from = 0
+  await pmap(
+    Array.from({ length: Downloader.workers + 1 }, (_, i) => i),
+    async (workerId: number) => {
+      while (from < redirectTitles.length) {
+        const redirectTitlesBatch = trimPageTitlesBatch(redirectTitles.slice(from))
+
+        const to = from + redirectTitlesBatch.length
+        const progressPercent = Math.floor((to / redirectTitles.length) * 100)
+        logger.info(`Worker [${workerId}] getting redirect variants range [${from}-${to}] of [${redirectTitles.length}] [${progressPercent}%]`)
+        from = to
+
+        // Nothing to do
+        if (!redirectTitlesBatch.length) {
+          continue
+        }
+
+        const redirectVariants: KVS<PageRedirect> = {}
+        for (const page of await Downloader.getRedirectVariantsByTitle(redirectTitlesBatch)) {
+          if (page.varianttitles) {
+            redirectVariants[page.title] = { from: page.title, variantTitles: extractVariantTitles(page) }
+          }
+        }
+
+        const keys = Object.keys(redirectVariants)
+        if (keys.length === 0) {
+          continue
+        }
+        const existingRedirects = await RedisStore.redirectsStore.getMany(keys)
+        await RedisStore.redirectsStore.setMany(mergeRedirects(existingRedirects, redirectVariants))
       }
     },
     { concurrency: Downloader.workers },
@@ -94,17 +147,35 @@ export function filterPages(pages: QueryMwRet, pagesToIgnore: PageTitle[], allow
     .filter((p) => !ignoredPagesFilter(p))
 }
 
-async function processPagesAndSaveToRedis(pages: QueryMwRet, pagesToIgnore: PageTitle[], allowedContentModels: string[], categoryTitles: Set<PageTitle> = new Set()) {
+async function processPagesAndSaveToRedis(
+  pages: QueryMwRet,
+  pagesToIgnore: PageTitle[],
+  allowedContentModels: string[],
+  categoryTitles: Set<PageTitle> = new Set(),
+  recordRedirectVariants = false,
+) {
   const redirects: PageRedirect[] = []
   const pagesToRemove: (PageInfo & QueryRet)[] = []
   const filteredPages = filterPages(pages, pagesToIgnore, allowedContentModels)
   for (const page of filteredPages) {
+    if (recordRedirectVariants && page.redirect) {
+      const variantTitles = extractVariantTitles(page)
+      if (variantTitles.length) {
+        redirects.push({
+          from: page.title,
+          variantTitles,
+        })
+      }
+      pagesToRemove.push(page)
+      continue
+    }
     page.categories?.forEach((category) => {
       if (!category.hidden) categoryTitles.add(category.title)
     })
     if (page.redirects) {
       for (const target of page.redirects) {
-        const targetExistsAsPage = (await RedisStore.pagesStore.exists(target.title)) || filteredPages.filter((a) => a.title == target.title).length > 0
+        const targetExistsAsPage =
+          (await RedisStore.pagesStore.exists(target.title)) || filteredPages.filter((a) => a.title == target.title && !(recordRedirectVariants && a.redirect)).length > 0
         if (targetExistsAsPage) {
           logger.warn(
             `Page '${target.title}' found in redirects of '${page.title}' while it is also listed among titles to fetch ; scraper will automatically recover from this edge case`,
@@ -118,7 +189,7 @@ async function processPagesAndSaveToRedis(pages: QueryMwRet, pagesToIgnore: Page
           redirects.push({
             from: target.title,
             to: page.title,
-            fragment: target.fragment,
+            fragment: target.fragment || '',
           })
         }
       }
@@ -129,15 +200,28 @@ async function processPagesAndSaveToRedis(pages: QueryMwRet, pagesToIgnore: Page
   }
 
   const numPages = await RedisStore.pagesStore.setMany(mwRetToPageDetail(filteredPages))
-  const numRedirects = await RedisStore.redirectsStore.setMany(
-    redirects.reduce((acc, redirect) => {
-      acc[redirect.from] = { from: redirect.from, to: redirect.to, fragment: redirect.fragment || '' }
-      return acc
-    }, {}),
-  )
+  const redirectsMap: KVS<PageRedirect> = redirects.reduce((acc, redirect) => {
+    acc[redirect.from] = {
+      ...acc[redirect.from],
+      ...redirect,
+    }
+    return acc
+  }, {})
+  const redirectKeys = Object.keys(redirectsMap)
+  let savedRedirects = redirectsMap
+  let numRedirects = 0
+  if (redirectKeys.length) {
+    if (MediaWiki.validLangVars.length) {
+      savedRedirects = mergeRedirects(await RedisStore.redirectsStore.getMany(redirectKeys), redirectsMap)
+    }
+    numRedirects = await RedisStore.redirectsStore.setMany(savedRedirects)
+  }
   const numThumbnails = filteredPages.filter((page) => !!page.thumbnail).length
+  const redirectTitles = Object.entries(savedRedirects)
+    .filter(([, redirect]) => !redirect.variantTitles)
+    .map(([from]) => from as PageTitle)
 
-  return { numPages, numRedirects, numThumbnails }
+  return { numPages, numRedirects, numThumbnails, redirectTitles }
 }
 
 export async function getPagesByNamespace(
@@ -179,7 +263,7 @@ export async function getPagesByNamespace(
         }
         seenGapContinueValues.push(gapContinue)
       }
-      const { numPages } = await processPagesAndSaveToRedis(resp.pages, pagesToIgnore, allowedContentModels, categoryTitles)
+      const { numPages } = await processPagesAndSaveToRedis(resp.pages, pagesToIgnore, allowedContentModels, categoryTitles, MediaWiki.validLangVars.length > 0)
       totalPages += numPages
       logger.info(`Got [${numPages} / ${totalPages}] pages chunk from namespace [${namespace}]`)
 
@@ -225,6 +309,7 @@ export function mwRetToPageDetail(pages: QueryMwRet): KVS<PageDetail> {
     if (val.categories) {
       allCategories = val.categories.map(({ title }) => title.split(':').slice(1).join(':'))
     }
+    const variantTitles = val.varianttitles ? extractVariantTitles(val) : []
     ret[val.title] = {
       title: val.title,
       thumbnail: newThumbnail,
@@ -238,6 +323,7 @@ export function mwRetToPageDetail(pages: QueryMwRet): KVS<PageDetail> {
       ...(rev ? { revisionId: rev.revid, timestamp: rev.timestamp } : {}),
       ...(val.flagged?.stable_revid ? { stableRevisionId: val.flagged.stable_revid } : {}),
       ...(geo ? { coordinates: `${geo.lat};${geo.lon}` } : {}),
+      ...(variantTitles.length ? { variantTitles } : {}),
     }
   }
   return ret

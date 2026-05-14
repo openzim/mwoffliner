@@ -426,6 +426,11 @@ async function execute(argv: any) {
   await getPages(mainPage, pages, pagesToIgnore, allowedContentModels)
   logger.info(`Got pages details in ${(Date.now() - stime) / 1000} seconds`)
 
+  if (MediaWiki.validLangVars.length) {
+    logger.info('Setting variant redirects')
+    await setVariantRedirects()
+  }
+
   // Getting total number of pages from Redis
   logger.info(`Total pages found in Redis: ${await RedisStore.pagesStore.len()}`)
 
@@ -654,6 +659,52 @@ async function execute(argv: any) {
   /* ********************************* */
   /* FUNCTIONS *********************** */
   /* ********************************* */
+
+  async function setVariantRedirects() {
+    await RedisStore.redirectsStore.iterateItems(Downloader.workers, async (redirects) => {
+      const newRedirects: KVS<PageRedirect> = {}
+      const deleteRedirects: string[] = []
+      for (const [redirectTitle, { variantTitles, ...value }] of Object.entries(redirects)) {
+        if (!variantTitles) continue
+        if (!value.to) {
+          // Cross namespace redirects
+          deleteRedirects.push(redirectTitle)
+          continue
+        }
+        newRedirects[redirectTitle] = value
+        for (const variantTitle of variantTitles) {
+          if (!newRedirects[variantTitle] && !(await RedisStore.redirectsStore.exists(variantTitle)) && !(await RedisStore.pagesStore.exists(variantTitle))) {
+            newRedirects[variantTitle] = {
+              ...value,
+              from: variantTitle,
+            }
+          }
+        }
+      }
+      if (deleteRedirects.length) await RedisStore.redirectsStore.deleteMany(deleteRedirects)
+      if (Object.keys(newRedirects).length) await RedisStore.redirectsStore.setMany(newRedirects)
+    })
+    await RedisStore.pagesStore.iterateItems(Downloader.workers, async (pages) => {
+      const newRedirects: KVS<PageRedirect> = {}
+      for (const [pageTitle, { variantTitles }] of Object.entries(pages)) {
+        if (!variantTitles) continue
+        for (const variantTitle of variantTitles) {
+          if (
+            variantTitle !== pageTitle &&
+            !newRedirects[variantTitle] &&
+            !(await RedisStore.redirectsStore.exists(variantTitle)) &&
+            !(await RedisStore.pagesStore.exists(variantTitle))
+          ) {
+            newRedirects[variantTitle] = {
+              from: variantTitle,
+              to: pageTitle as PageTitle,
+            }
+          }
+        }
+      }
+      if (Object.keys(newRedirects).length) await RedisStore.redirectsStore.setMany(newRedirects)
+    })
+  }
 
   async function writePageRedirects(dump: Dump, zimCreator: Creator) {
     let processed = -1

@@ -164,11 +164,13 @@ class RedisStore implements RS {
       i: 'internalThumbnailUrl',
       m: 'missing',
       n: 'title',
+      v: 'variantTitles',
     })
     this.#redirectsStore = new RedisKvs(this.#client, `${Date.now()}-redirect`, {
       f: 'fragment',
       t: 'targetId',
       n: 'title',
+      v: 'variantTitles',
     })
   }
 
