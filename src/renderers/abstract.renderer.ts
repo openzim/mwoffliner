@@ -15,6 +15,7 @@ import { getFullUrl, getMediaBase, getRelativeFilePath, encodePageTitleForZimHtm
 import { processStylesheetContent } from '../util/dump.js'
 import { isMainPage, isSubpage, isZimLandingPage } from '../util/pages.js'
 import { buildCategoryTypeItems } from '../util/categories.js'
+import { layoutAltText } from '../util/altTextLayout.js'
 
 type renderType = 'auto' | 'desktop' | 'mobile' | 'specific'
 export type renderName = 'ActionParse'
@@ -487,12 +488,14 @@ export abstract class Renderer {
     let text = ''
 
     if (meaningfulAlt && shouldRenderVisibleAlt) {
-      const fontSize = Math.max(10, Math.min(16, Math.floor(safeHeight / 3)))
+      const { fontSize, lineHeight, lines } = layoutAltText(meaningfulAlt, safeWidth, safeHeight)
+      const firstLineY = safeHeight / 2 - ((lines.length - 1) * lineHeight) / 2
+      const tspans = lines
+        .map((line, idx) => `<tspan x="50%" y="${+(firstLineY + idx * lineHeight).toFixed(2)}" dominant-baseline="middle">${this.escapeXml(line)}</tspan>`)
+        .join('')
       text =
         `<g clip-path="url(#alt-text-clip)">` +
-        `<text x="50%" y="50%" text-anchor="middle" dominant-baseline="middle" fill="#54595d" font-size="${fontSize}" font-family="sans-serif">${this.escapeXml(
-          meaningfulAlt,
-        )}</text>` +
+        `<text text-anchor="middle" dominant-baseline="middle" fill="#54595d" font-size="${fontSize}" font-family="sans-serif">${tspans}</text>` +
         '</g>'
     }
 
