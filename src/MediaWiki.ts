@@ -171,6 +171,35 @@ class MediaWiki {
     }
   }
 
+  /**
+   * Name of the query parameter holding the page title when the wiki article path
+   * uses query parameters (e.g. `title` for `/index.php?title=$1`), null otherwise
+   */
+  get articlePathTitleParam(): string | null {
+    if (!this.webUrl?.search) {
+      return null
+    }
+    return Array.from(this.webUrl.searchParams.keys()).pop() ?? null
+  }
+
+  /**
+   * Server-relative URL of a page on the online wiki, honoring the wiki article path,
+   * e.g. `/wiki/Blue_whale` or `/index.php?title=Blue_whale`
+   */
+  public getPageHref(title: string): string {
+    return this.webUrl.pathname + this.webUrl.search + encodeURIComponent(title.replace(/ /g, '_'))
+  }
+
+  /**
+   * Absolute URL of a given revision of a page on the online wiki
+   */
+  public getPageRevisionUrl(title: string, revisionId: number): string {
+    const url = new URL(this.#indexPhpPath, this.webUrl)
+    url.searchParams.set('title', title.replace(/ /g, '_'))
+    url.searchParams.set('oldid', String(revisionId))
+    return url.href
+  }
+
   set base(value: string) {
     if (value) {
       this.baseUrl = basicURLDirector.buildMediawikiBaseURL(value)
@@ -398,13 +427,21 @@ class MediaWiki {
           return params.get('title')
         }
 
+        // Link using an article path with query parameters, like "/view.php?page=Blue_whale" for "/view.php?page=$1"
+        const titleParam = this.articlePathTitleParam
+        if (titleParam && pathname === this.webUrl.pathname) {
+          const queryString = href.split('#')[0].split('?')[1]
+          const params = new URLSearchParams(queryString)
+          return params.get(titleParam)
+        }
+
         // Local relative URL
         if (href.indexOf('./') === 0) {
           return util.decodeURIComponent(pathname.substr(1))
         }
 
         // Absolute path
-        if (pathname.startsWith(this.webUrl.pathname)) {
+        if (!titleParam && pathname.startsWith(this.webUrl.pathname)) {
           return util.decodeURIComponent(pathname.substr(this.webUrl.pathname.length))
         }
 
@@ -513,7 +550,8 @@ class MediaWiki {
 
     // Use CLI parameter and set MediaWiki config
     const articlepath = generalEntries.articlepath
-    if (articlepath.includes('?') || !articlepath.endsWith('$1')) {
+    // Article path is either a path prefix (e.g. "/wiki/$1") or a query parameter (e.g. "/index.php?title=$1")
+    if (articlepath.split('$1').length !== 2 || !articlepath.endsWith('$1') || (articlepath.includes('?') && !/[?&][^?&=]+=\$1$/.test(articlepath))) {
       throw new Error(`Article path [${articlepath}] is not supported`)
     }
     this.wikiPath = articlepath.replace('$1', '')

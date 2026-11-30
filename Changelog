@@ -1,6 +1,7 @@
 Unreleased
 * NEW: Add `--customZimCreator` CLI option to customize ZIM Creator metadata and domain fallback (@sundeep8967 #2949)
 * NEW: Add support for Minerva skin (@Markus-Rost #2343)
+* NEW: Add support for article paths with query parameters like `/index.php?title=$1` (@Shivansh1205 #2900)
 * CHANGED: Lay out the thumbnails welcome page in justified rows covering the whole area, instead of Masonry (@jsabutis #2694)
 * FIX: Fix race condition where generated index main page could be missing from ZIM header (@benoit74 #2951)
 * FIX: Fix parsing of jsConfigVars with whitespace before colon (@Sriram-Nambiar #2922)
