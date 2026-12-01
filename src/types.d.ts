@@ -6,7 +6,6 @@ declare module '*.json' {
 }
 declare module 'utf8-binary-cutter'
 declare module 'expand-home-dir'
-declare module 'swig-templates'
 declare module 'mkdirp'
 
 type DominoElement = any

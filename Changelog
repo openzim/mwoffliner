@@ -2,6 +2,7 @@ Unreleased
 * NEW: Add `--customZimCreator` CLI option to customize ZIM Creator metadata and domain fallback (@sundeep8967 #2949)
 * NEW: Add support for Minerva skin (@Markus-Rost #2343)
 * CHANGED: Lay out the thumbnails welcome page in justified rows covering the whole area, instead of Masonry (@jsabutis #2694)
+* CHANGED: Replace abandoned swig-templates with Eta to render footer and download error placeholder (@Shivansh1205 #2793)
 * FIX: Fix race condition where generated index main page could be missing from ZIM header (@benoit74 #2951)
 * FIX: Fix parsing of jsConfigVars with whitespace before colon (@Sriram-Nambiar #2922)
 * FIX: Do not cut a character outside the BMP (e.g. an emoji) in half when truncating title words (@Sarthak-Shreshtha01 #2958)
