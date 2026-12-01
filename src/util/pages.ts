@@ -28,6 +28,15 @@ export function isZimLandingPage(pageTitle: PageTitle, dump: Dump): boolean {
 }
 
 /**
+ * Check if all sections of a given page must be kept, even when only lead section of pages is kept (nodet
+ * flavour). This is the case of the ZIM landing page, and of disambiguation pages since they are mostly made
+ * of links located outside the lead section and are useless without them.
+ */
+export function shouldKeepAllSections(pageTitle: PageTitle, pageDetail: PageDetail | undefined, dump: Dump): boolean {
+  return isZimLandingPage(pageTitle, dump) || !!pageDetail?.disambiguation
+}
+
+/**
  * Check if a given page title or id is a subpage or not
  *
  * A given is a subpage if subpages are activated on its namespace and it contains a / in its title/id
