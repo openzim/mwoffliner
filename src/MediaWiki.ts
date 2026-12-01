@@ -420,43 +420,12 @@ class MediaWiki {
           return this.metaData.mainPage
         }
 
-        // Link to index.php with query parameters like "/w/index.php?title=Blue_whale"
-        if (pathname === this.#indexPhpPath) {
-          const queryString = href.split('?')[1]
-          const params = new URLSearchParams(queryString)
-          return params.get('title')
+        const titleFromQuery = this.#extractPageTitleFromQueryHref(href, pathname)
+        if (titleFromQuery !== undefined) {
+          return titleFromQuery
         }
 
-        // Link using an article path with query parameters, like "/view.php?page=Blue_whale" for "/view.php?page=$1"
-        const titleParam = this.articlePathTitleParam
-        if (titleParam && pathname === this.webUrl.pathname) {
-          const queryString = href.split('#')[0].split('?')[1]
-          const params = new URLSearchParams(queryString)
-          return params.get(titleParam)
-        }
-
-        // Local relative URL
-        if (href.indexOf('./') === 0) {
-          return util.decodeURIComponent(pathname.substr(1))
-        }
-
-        // Absolute path
-        if (!titleParam && pathname.startsWith(this.webUrl.pathname)) {
-          return util.decodeURIComponent(pathname.substr(this.webUrl.pathname.length))
-        }
-
-        const isPaginatedRegExp = /\/[0-9]+(\.|$)/
-        const isPaginated = isPaginatedRegExp.test(href)
-        if (isPaginated) {
-          const withoutDotHtml = href.split('.').slice(0, -1).join('.')
-          const lastTwoSlashes = withoutDotHtml.split('/').slice(-2).join('/')
-          return lastTwoSlashes
-        }
-        if (pathParser.parse(href).dir.includes('../')) {
-          return pathParser.parse(href).name
-        }
-
-        return null /* Interwiki link? -- return null */
+        return this.#extractPageTitleFromPathHref(href, pathname)
       } catch {
         logger.warn(`Unable to parse href ${href}`)
         return null
@@ -464,6 +433,50 @@ class MediaWiki {
     }
     const pageLink = extractPageTitleOrIdFromHref(href)
     return pageLink && (pageLink.replace(/_/g, ' ') as PageTitle)
+  }
+
+  /**
+   * Extract page title from a link passing it as a query parameter, or undefined if link is not of this kind
+   */
+  #extractPageTitleFromQueryHref(href: string, pathname: string): string | null | undefined {
+    // Link to index.php with query parameters like "/w/index.php?title=Blue_whale"
+    if (pathname === this.#indexPhpPath) {
+      return new URLSearchParams(href.split('?')[1]).get('title')
+    }
+
+    // Link using an article path with query parameters, like "/view.php?page=Blue_whale" for "/view.php?page=$1"
+    const titleParam = this.articlePathTitleParam
+    if (titleParam && pathname === this.webUrl.pathname) {
+      return new URLSearchParams(href.split('#')[0].split('?')[1]).get(titleParam)
+    }
+
+    return undefined
+  }
+
+  /**
+   * Extract page title from a link passing it in its path, or null if none could be found
+   */
+  #extractPageTitleFromPathHref(href: string, pathname: string): string | null {
+    // Local relative URL
+    if (href.indexOf('./') === 0) {
+      return util.decodeURIComponent(pathname.substr(1))
+    }
+
+    // Absolute path (only when article path does not use query parameters)
+    if (!this.articlePathTitleParam && pathname.startsWith(this.webUrl.pathname)) {
+      return util.decodeURIComponent(pathname.substr(this.webUrl.pathname.length))
+    }
+
+    const isPaginatedRegExp = /\/[0-9]+(\.|$)/
+    if (isPaginatedRegExp.test(href)) {
+      const withoutDotHtml = href.split('.').slice(0, -1).join('.')
+      return withoutDotHtml.split('/').slice(-2).join('/')
+    }
+    if (pathParser.parse(href).dir.includes('../')) {
+      return pathParser.parse(href).name
+    }
+
+    return null /* Interwiki link? -- return null */
   }
 
   public getCreatorName() {
