@@ -60,6 +60,25 @@ describe('ErrorRenderer', () => {
       expect(matchingRule.name).toBe('deleted page error')
       expect(matchingRule.detailsMessageKey).toBe('DELETED_PAGE')
     })
+    it.each(['internal_api_error_DBConnectionError', 'internal_api_error_DBQueryError'])('should handle ActionParse %s as a hard failure', async (code) => {
+      const matchingRule = findFirstMatchingRule({
+        urlCalled: 'https://en.wikipedia.org/w/api.php?action=parse&format=json&prop=modules%7Cjsconfigvars&page=French+Development+Agency&formatversion=2&section=0',
+        errorCode: null,
+        httpReturnCode: 200,
+        responseContentType: 'application/json; charset=utf-8',
+        responseData: {
+          error: {
+            code,
+            info: '[9f995e40-2c6c-4026-b9cd-b7b8271e4035] Caught exception of type Wikimedia\\Rdbms\\DBConnectionError',
+            errorclass: 'Wikimedia\\Rdbms\\DBConnectionError',
+          },
+        },
+      })
+      expect(matchingRule).not.toBeNull()
+      expect(matchingRule.name).toBe('ActionParse API - JSON database error')
+      expect(matchingRule.detailsMessageKey).toBe('ACTION_PARSE_DATABASE_ERROR')
+      expect(matchingRule.isHardFailure).toBe(true)
+    })
     it('should handle ActionParse truncated response', async () => {
       const matchingRule = findFirstMatchingRule({
         urlCalled: 'https://ru.wikipedia.org/w/api.php?action=parse&format=json&prop=modules%7Cjsconfigvars&page=Foo&formatversion=2',
