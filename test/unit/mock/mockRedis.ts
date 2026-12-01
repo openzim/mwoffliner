@@ -23,6 +23,9 @@ export const initMockData = async (kvs: RKVS<any>, size?: number): Promise<void>
 export class MockRedis {
   private data: KVS<string> = {}
   private nextCursor: number
+  // When true, every HSCAN reply (but the first one) also returns some entries already returned earlier in the
+  // same iteration, like Redis may do when the hash is rehashed during an iteration
+  public returnDuplicates = false
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   async hLen(dbName: string): Promise<number> {
@@ -69,6 +72,11 @@ export class MockRedis {
       .map((key) => {
         return { field: key, value: this.data[key] }
       })
+    if (this.returnDuplicates && curCursor > 0) {
+      for (const key of Object.keys(this.data).slice(Math.max(0, curCursor - 3), curCursor)) {
+        entries.push({ field: key, value: this.data[key] })
+      }
+    }
     this.nextCursor = nextCursor >= maxLength ? 0 : nextCursor
 
     await new Promise((res) => setTimeout(res, Math.floor(Math.random() * 10)))

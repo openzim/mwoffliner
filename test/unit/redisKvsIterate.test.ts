@@ -61,4 +61,26 @@ describe('RedisKvs.iterateItems()', () => {
       })
     })
   }
+
+  // Redis HSCAN may return an item more than once (e.g. when hash is rehashed during iteration)
+  describe('HSCAN returning duplicates', () => {
+    beforeAll(async () => {
+      client = new MockRedis()
+      client.returnDuplicates = true
+      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+      // @ts-ignore
+      kvs = new RedisKvs(client, 'test-kvs')
+      await initMockData(kvs, 100)
+    })
+
+    test('processes each item exactly once', async () => {
+      const len = await kvs.len()
+      const seen: string[] = []
+      await kvs.iterateItems(2, async (items) => {
+        seen.push(...Object.keys(items))
+      })
+      expect(seen.length).toEqual(len)
+      expect(new Set(seen).size).toEqual(len)
+    })
+  })
 })
