@@ -39,6 +39,7 @@ export async function sanitize_all(argv: any) {
     mwActionApiPath,
     mwModulePath,
     categoriesPageSize,
+    categoriesParentDepth,
     mathJaxSource,
     mathJaxConfig,
     mathJaxEntryPoint,
@@ -58,6 +59,8 @@ export async function sanitize_all(argv: any) {
   sanitize_speed(speed)
 
   sanitizeCategoriesPageSize(categoriesPageSize)
+
+  sanitizeCategoriesParentDepth(categoriesParentDepth)
 
   // sanitizing longDescription
   sanitizeStringMaxLength(customZimLongDescription, 'customZimLongDescription', 4000)
@@ -212,6 +215,15 @@ export function sanitizeCategoriesPageSize(categoriesPageSize: any) {
     }
     if (!Number.isInteger(numCategoriesPageSize)) {
       throw new Error('categoriesPageSize must be integer.')
+    }
+  }
+}
+
+export function sanitizeCategoriesParentDepth(categoriesParentDepth: any) {
+  if (categoriesParentDepth !== undefined && categoriesParentDepth !== null) {
+    const numCategoriesParentDepth = Number(categoriesParentDepth)
+    if (!Number.isInteger(numCategoriesParentDepth) || numCategoriesParentDepth < 0) {
+      throw new Error('categoriesParentDepth must be a non-negative integer.')
     }
   }
 }

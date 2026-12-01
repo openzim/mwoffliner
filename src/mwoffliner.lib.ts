@@ -57,7 +57,7 @@ import Downloader from './Downloader.js'
 import RenderingContext from './renderers/rendering.context.js'
 import { pageListHomeTemplate, htmlRedirectTemplateCode } from './Templates.js'
 import { savePages } from './util/savePages.js'
-import { PAGE_REQUEST_INTERVAL, CATEGORIES_PAGE_SIZE } from './util/const.js'
+import { PAGE_REQUEST_INTERVAL, CATEGORIES_PAGE_SIZE, CATEGORIES_PARENT_DEPTH } from './util/const.js'
 import urlHelper from './util/url.helper.js'
 import { parseCustomCssUrls, customCssUrlToFilename, parseCustomJsUrls, customJsUrlToFilename } from './util/customCssJs.js'
 import FileManager from './util/FileManager.js'
@@ -113,6 +113,7 @@ async function execute(argv: any) {
     stableRevision,
     getCategories,
     categoriesPageSize,
+    categoriesParentDepth,
     mathJaxSource,
     mathJaxConfig,
     mathJaxEntryPoint,
@@ -214,6 +215,7 @@ async function execute(argv: any) {
   MediaWiki.base = mwUrl
   MediaWiki.getCategories = !!getCategories
   MediaWiki.categoriesPageSize = categoriesPageSize || CATEGORIES_PAGE_SIZE
+  MediaWiki.categoriesParentDepth = categoriesParentDepth ?? CATEGORIES_PARENT_DEPTH
   MediaWiki.actionApiPath = mwActionApiPath
   MediaWiki.domain = mwDomain
   MediaWiki.password = mwPassword
