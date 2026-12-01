@@ -187,7 +187,39 @@ async function checkIfPagesMirrored(pageTitles: PageTitle[]): Promise<[string[],
   return [mirrored, unmirrored]
 }
 
-export async function rewriteUrls(pagePath: ZimPath, dump: Dump, linkNodes: DominoElement[]): Promise<{ mediaDependencies: string[] }> {
+/**
+ * Get the target page of a link to Special:MyLanguage (from Translate extension), e.g. "Plasma" for
+ * "Special:MyLanguage/Plasma", or null if this is not a link to Special:MyLanguage
+ */
+export function getMyLanguageTarget(pageTitle: string): PageTitle | null {
+  const match = pageTitle.match(/^([^:]+):MyLanguage\/(.+)$/i)
+  if (!match || MediaWiki.namespaces[match[1].trim()]?.num !== -1) {
+    return null
+  }
+  return match[2] as PageTitle
+}
+
+/**
+ * Online, Special:MyLanguage links redirect to the translation of the target page in user language, or to the target
+ * page itself. Inside the ZIM, we link to the translation of the target page in the language of the current page if
+ * it is in the ZIM, and to the target page itself otherwise.
+ */
+async function resolveMyLanguageLinks(links: { linkNode: DominoElement; target: PageTitle }[], pageLang?: string): Promise<{ linkNode: DominoElement; title: PageTitle }[]> {
+  const useTranslations = !!pageLang && pageLang !== MediaWiki.metaData?.langMw
+  const translations = useTranslations ? [...new Set(links.map(({ target }) => `${target}/${pageLang}` as PageTitle))] : []
+  const translationsMirrored = translations.length ? await RedisStore.pagesStore.existsMany(translations) : {}
+
+  return links.map(({ linkNode, target }) => {
+    const translation = `${target}/${pageLang}` as PageTitle
+    const title = useTranslations && translationsMirrored[translation] ? translation : target
+    const href = linkNode.getAttribute('href') || ''
+    const localAnchor = href.lastIndexOf('#') === -1 ? '' : href.substr(href.lastIndexOf('#'))
+    linkNode.setAttribute('href', encodePageTitleForZimHtmlUrl(title) + localAnchor)
+    return { linkNode, title }
+  })
+}
+
+export async function rewriteUrls(pagePath: ZimPath, dump: Dump, linkNodes: DominoElement[], pageLang?: string): Promise<{ mediaDependencies: string[] }> {
   const mediaDependencies: string[] = []
 
   /*
@@ -195,16 +227,31 @@ export async function rewriteUrls(pagePath: ZimPath, dump: Dump, linkNodes: Domi
    * value: Array of linkNodes linking to page
    */
   const wikilinkMappings: { [title: PageTitle]: DominoElement[] } = {}
+  const addWikilinkMapping = (pageLink: PageTitle, linkNode: DominoElement) => {
+    if (Array.isArray(wikilinkMappings[pageLink])) {
+      wikilinkMappings[pageLink].push(linkNode)
+    } else {
+      wikilinkMappings[pageLink] = [linkNode]
+    }
+  }
 
+  const myLanguageLinks: { linkNode: DominoElement; target: PageTitle }[] = []
   for (const linkNode of linkNodes) {
     const pageLink = rewriteUrlNoContentCheck(pagePath, dump, linkNode, mediaDependencies)
 
     if (pageLink) {
-      if (Array.isArray(wikilinkMappings[pageLink])) {
-        wikilinkMappings[pageLink].push(linkNode)
+      const myLanguageTarget = getMyLanguageTarget(pageLink)
+      if (myLanguageTarget) {
+        myLanguageLinks.push({ linkNode, target: myLanguageTarget })
       } else {
-        wikilinkMappings[pageLink] = [linkNode]
+        addWikilinkMapping(pageLink, linkNode)
       }
+    }
+  }
+
+  if (myLanguageLinks.length) {
+    for (const { linkNode, title } of await resolveMyLanguageLinks(myLanguageLinks, pageLang)) {
+      addWikilinkMapping(title, linkNode)
     }
   }
 
@@ -240,13 +287,13 @@ export async function rewriteUrls(pagePath: ZimPath, dump: Dump, linkNodes: Domi
   return { mediaDependencies }
 }
 
-export async function rewriteUrlsOfDoc(parsoidDoc: DominoElement, pagePath: ZimPath, dump: Dump): Promise<{ mediaDependencies: string[]; doc: DominoElement }> {
+export async function rewriteUrlsOfDoc(parsoidDoc: DominoElement, pagePath: ZimPath, dump: Dump, pageLang?: string): Promise<{ mediaDependencies: string[]; doc: DominoElement }> {
   /* Go through all links */
   const as = parsoidDoc.getElementsByTagName('a')
   const areas = parsoidDoc.getElementsByTagName('area')
   const linkNodes: DominoElement[] = Array.prototype.slice.call(as).concat(Array.prototype.slice.call(areas))
 
-  const ret = await rewriteUrls(pagePath, dump, linkNodes)
+  const ret = await rewriteUrls(pagePath, dump, linkNodes, pageLang)
   return {
     ...ret,
     doc: parsoidDoc,

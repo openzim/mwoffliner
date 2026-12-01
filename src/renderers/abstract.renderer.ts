@@ -648,7 +648,7 @@ export abstract class Renderer {
 
     const pageItems: Array<RenderSingleOutput> = []
 
-    const ruRet = await rewriteUrlsOfDoc(doc, pagePath, dump)
+    const ruRet = await rewriteUrlsOfDoc(doc, pagePath, dump, pageDetail.pagelang)
     doc = ruRet.doc
     mediaDependencies = mediaDependencies.concat(
       ruRet.mediaDependencies
@@ -727,7 +727,7 @@ export abstract class Renderer {
         p.innerHTML = dump.t('categoryEmpty')
         categoryContent.appendChild(p)
       }
-      const ruRetCategoryContent = await rewriteUrlsOfDoc(categoryContent, pagePath, dump)
+      const ruRetCategoryContent = await rewriteUrlsOfDoc(categoryContent, pagePath, dump, pageDetail.pagelang)
       doc.getElementsByTagName('body')[0].appendChild(ruRetCategoryContent.doc)
     }
 
@@ -738,7 +738,7 @@ export abstract class Renderer {
     // Subtitle
     if (pageSubtitle) {
       let pageSubtitleDoc = domino.createDocument(pageSubtitle)
-      const ruRetSubtitle = await rewriteUrlsOfDoc(pageSubtitleDoc, pagePath, dump)
+      const ruRetSubtitle = await rewriteUrlsOfDoc(pageSubtitleDoc, pagePath, dump, pageDetail.pagelang)
       pageSubtitleDoc = ruRetSubtitle.doc
       pageSubtitle = pageSubtitleDoc.getElementsByTagName('body')[0].innerHTML
     }
@@ -759,7 +759,7 @@ export abstract class Renderer {
 
       // Rewrite and add categories HTML only if there is at least one category remaining in the list
       if (nbRemainingLinks > 0) {
-        const ruRetCategories = await rewriteUrlsOfDoc(categoriesDoc, pagePath, dump)
+        const ruRetCategories = await rewriteUrlsOfDoc(categoriesDoc, pagePath, dump, pageDetail.pagelang)
         categoriesDoc = ruRetCategories.doc
         doc.getElementsByTagName('body')[0].appendChild(categoriesDoc.getElementById('catlinks'))
       }
