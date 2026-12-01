@@ -4,7 +4,7 @@ import { filterRedirects, DB_ERROR, WEAK_ETAG_REGEX, stripHttpFromUrl, isBitmapI
 import { Readable } from 'stream'
 import type { BackoffStrategy } from 'backoff'
 import axios, { AxiosError, AxiosRequestConfig, AxiosResponse } from 'axios'
-import sharp, { Sharp } from 'sharp'
+import sharp, { Sharp, SharpOptions } from 'sharp'
 import apng from 'sharp-apng'
 import { FileTypeParser } from 'file-type'
 import { detectXml } from '@file-type/xml'
@@ -752,17 +752,20 @@ class Downloader {
   }
 
   private async getSharpObject(input: CompressionData, contentType: string): Promise<Sharp> {
+    // { animated: true } reads all frames of an animated pictures; it is a no-op for static images
+    // { failOn: 'error' } tolerates images which only trigger decoder warnings (default is to fail on warnings), like
+    // browsers do ; e.g. GIFs with garbage data after their trailer are otherwise rejected as having "Invalid frame data"
+    const sharpOptions: SharpOptions = { animated: true, failOn: 'error' }
     if (contentType == 'image/apng') {
       try {
         // resolveWithObject is not passed, so sharpFromApng always resolves to a Sharp instance, never ImageData
         return (await apng.sharpFromApng(input.data)) as Sharp
       } catch {
         logger.warn(`Failed to read animated PNG at ${input.context}: static image will be used instead of animation`)
-        return sharp(input.data, { animated: true })
+        return sharp(input.data, sharpOptions)
       }
     } else {
-      // { animated: true } reads all frames of an animated pictures; it is a no-op for static images
-      return sharp(input.data, { animated: true })
+      return sharp(input.data, sharpOptions)
     }
   }
 
