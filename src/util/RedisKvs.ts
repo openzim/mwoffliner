@@ -94,6 +94,11 @@ export default class RedisKvs<T> implements RKVS<T> {
    * "func" called, mostly useful for logging / debugging purposes.
    *
    * This function returns when all items have been batched and passed to processing function.
+   *
+   * Redis only guarantees that HSCAN returns every element present for the whole iteration, but an element may
+   * be returned more than once (e.g. when the hash is rehashed during iteration, which might happen when items
+   * are added / deleted while iterating). Keys already passed to "func" are hence tracked and skipped, so that
+   * every item is processed exactly once.
    */
   public iterateItems(numWorkers: number, func: (items: KVS<T>, runningWorkers: number) => Promise<void>): Promise<void> {
     return new Promise((resolve, reject) => {
@@ -102,6 +107,7 @@ export default class RedisKvs<T> implements RKVS<T> {
       let done = false
       let isResolved = false
       let scanCursor = 0
+      const seenKeys = new Set<string>()
 
       const scan = async () => {
         if (runningWorkers >= numWorkers || isScanning || isResolved) {
@@ -110,6 +116,7 @@ export default class RedisKvs<T> implements RKVS<T> {
         if (done) {
           if (!runningWorkers) {
             isResolved = true
+            seenKeys.clear()
             resolve(null)
           }
           return
@@ -123,7 +130,21 @@ export default class RedisKvs<T> implements RKVS<T> {
           if (scanCursor === 0) {
             done = true
           }
-          setImmediate(workerFunc, items)
+          const newItems: KVS<T> = {}
+          let hasNewItems = false
+          for (const key of Object.keys(items)) {
+            if (!seenKeys.has(key)) {
+              seenKeys.add(key)
+              newItems[key] = items[key]
+              hasNewItems = true
+            }
+          }
+          if (hasNewItems) {
+            setImmediate(workerFunc, newItems)
+          } else {
+            // nothing new to process in this batch, release the worker slot
+            runningWorkers -= 1
+          }
         } catch (err) {
           if (!isResolved) {
             isResolved = true
