@@ -229,6 +229,24 @@ const matchingRules: MatchingRule[] = [
     isHardFailure: true,
   },
   {
+    name: 'ActionParse API - JSON database error',
+    errorCodes: null,
+    urlContains: ['api.php?action=parse&format=json'],
+    httpReturnCodes: [{ min: 200, max: 200 }],
+    contentTypes: ['application/json'],
+    responseIsEmpty: false,
+    rawResponseDataContains: null,
+    jsonResponseDataContains: [
+      {
+        key: 'error.code',
+        valueContains: ['internal_api_error_DBConnectionError', 'internal_api_error_DBQueryError', 'internal_api_error_DBQueryTimeoutError', 'internal_api_error_DBReadOnlyError'],
+      },
+    ],
+    detailsMessageKey: 'ACTION_PARSE_DATABASE_ERROR',
+    displayThirdLine: true,
+    isHardFailure: true,
+  },
+  {
     name: 'ActionParse API - Truncated Response',
     errorCodes: null,
     urlContains: ['api.php?action=parse&format=json'],
