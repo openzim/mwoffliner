@@ -218,7 +218,7 @@ describe('MediaTreatment', () => {
 
       expect(imgSrc).toMatch(/^data:image\/svg\+xml/)
       expect(svg).toContain('<title>Heavyrespawns.png</title>')
-      expect(svg).toContain('>Heavyrespawns.png</text>')
+      expect(svg).toContain('>Heavyrespawns.png</tspan></text>')
       expect(ret.imageDependencies).toHaveLength(0)
     })
 
@@ -269,7 +269,27 @@ describe('MediaTreatment', () => {
       expect(svg).toContain('<title>Lecture demonstrating conservation of mechanical energy</title>')
       expect(svg).toContain('<clipPath id="alt-text-clip">')
       expect(svg).toContain('<g clip-path="url(#alt-text-clip)">')
-      expect(svg).toContain('>Lecture demonstrating conservation of mechanical energy</text>')
+      expect(svg).toContain('>Lecture demonstrating conservation of…</tspan></text>')
+      expect(ret.imageDependencies).toHaveLength(0)
+    })
+
+    test('treatMedias format="nopic" wraps long visible alt text on multiple lines', async () => {
+      const { dump } = await setupScrapeClasses({ format: 'nopic' }) // en wikipedia
+      const alt = 'Photograph of the US delegation signing the Antarctic Treaty in Washington in 1959'
+      const doc = domino.createDocument(`<img src="//upload.wikimedia.org/fake.png" width="250" height="167" alt="${alt}">`)
+
+      const ret = await testableRenderer.testTreatMedias(doc, dump, 'wrapped_alt')
+      const svg = decodeURIComponent(ret.doc.querySelector('img').getAttribute('src').split(',')[1])
+      const svgDoc = domino.createDocument(svg)
+      const tspans = Array.from(svgDoc.querySelectorAll('tspan')) as DominoElement[]
+
+      expect(svg).toContain(`<title>${alt}</title>`)
+      expect(tspans.length).toBeGreaterThan(1)
+      expect(tspans.map((tspan) => tspan.textContent).join(' ')).toEqual(alt)
+      const ys = tspans.map((tspan) => Number(tspan.getAttribute('y')))
+      expect(ys).toEqual([...ys].sort((a, b) => a - b))
+      expect(ys[0]).toBeGreaterThan(0)
+      expect(ys[ys.length - 1]).toBeLessThan(167)
       expect(ret.imageDependencies).toHaveLength(0)
     })
 
