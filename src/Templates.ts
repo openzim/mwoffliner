@@ -1,4 +1,4 @@
-import swig from 'swig-templates'
+import { Eta } from 'eta'
 import pathParser from 'path'
 import { config } from './config.js'
 import { readFileSync } from 'fs'
@@ -12,9 +12,16 @@ function readTemplate(t: string): string {
   return readFileSync(pathParser.resolve(__dirname, '../res', t), 'utf-8')
 }
 
-/* Compile templates */
-const footerTemplate = swig.compile(readTemplate(config.output.templates.footer))
-const downloadErrorPlaceholderTemplate = swig.compile(readTemplate(config.output.templates.downloadErrorPlaceholder))
+/* Compile templates; values are HTML-escaped unless output with `<%~ %>` */
+const eta = new Eta({ autoEscape: true, autoTrim: false })
+
+function compileTemplate(t: string): (data: object) => string {
+  const templateFunction = eta.compile(readTemplate(t))
+  return (data: object) => eta.render(templateFunction, data)
+}
+
+const footerTemplate = compileTemplate(config.output.templates.footer)
+const downloadErrorPlaceholderTemplate = compileTemplate(config.output.templates.downloadErrorPlaceholder)
 
 const htmlVectorLegacyTemplateCode = () => {
   return readTemplate(config.output.templates.pageVectorLegacy)
