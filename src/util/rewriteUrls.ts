@@ -104,7 +104,9 @@ function rewriteUrlNoContentCheck(pagePath: ZimPath, dump: Dump, linkNode: Domin
           lon = deg({ E: 1, W: -1, O: 1 })
         }
       }
-    } else if (/Special:Map/i.test(href)) {
+    } else if (/\/[^/]+:Map\/\d+\//.test(href)) {
+      // Kartographer maplink, e.g. /wiki/Special:Map/17/52.36/13.50/en ; the Special
+      // namespace is localized (Spezial:Map, Sp%C3%A9cial:Map, ...) on non-English wikis
       const parts = href.split('/')
       lat = parts[4]
       lon = parts[5]
