@@ -217,7 +217,7 @@ class MediaWiki {
       // pageid in rdprop is not mandatory in general, but required for proper
       // mdwiki API operation
       rdprop: 'pageid|title|fragment',
-      ppprop: 'nogallery',
+      ppprop: 'nogallery|disambiguation',
       clprop: 'hidden',
       cllimit: 'max',
       redirects: false,

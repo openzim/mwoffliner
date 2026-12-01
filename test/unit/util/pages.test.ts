@@ -1,4 +1,4 @@
-import { isSubpage, isMainPage, isZimMainPage, isZimLandingPage, getNamespaceName, extractBodyCssClass, extractHtmlCssClass, extractJsConfigVars } from '../../../src/util/pages.js'
+import { isSubpage, isMainPage, isZimMainPage, isZimLandingPage, shouldKeepAllSections, getNamespaceName, extractBodyCssClass, extractHtmlCssClass, extractJsConfigVars } from '../../../src/util/pages.js'
 import MediaWiki from '../../../src/MediaWiki.js'
 
 describe('pages utility', () => {
@@ -89,6 +89,23 @@ describe('pages utility', () => {
       const dump = { opts: {} } as any
       expect(isZimLandingPage('' as PageTitle, dump)).toBe(false)
       expect(isZimLandingPage('Any Page' as PageTitle, dump)).toBe(false)
+    })
+  })
+
+  describe('shouldKeepAllSections', () => {
+    const dump = { opts: { mainPage: 'Custom Landing', landingPage: 'Custom Landing' } } as any
+
+    test('returns true for the ZIM landing page', () => {
+      expect(shouldKeepAllSections('Custom Landing' as PageTitle, undefined, dump)).toBe(true)
+    })
+
+    test('returns true for disambiguation pages', () => {
+      expect(shouldKeepAllSections('Text' as PageTitle, { title: 'Text', disambiguation: true } as PageDetail, dump)).toBe(true)
+    })
+
+    test('returns false for other pages', () => {
+      expect(shouldKeepAllSections('Earth' as PageTitle, { title: 'Earth' } as PageDetail, dump)).toBe(false)
+      expect(shouldKeepAllSections('Earth' as PageTitle, undefined, dump)).toBe(false)
     })
   })
 

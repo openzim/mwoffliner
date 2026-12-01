@@ -14,11 +14,11 @@ import RenderingContext from '../renderers/rendering.context.js'
 import { zimCreatorMutex } from '../mutex.js'
 import FileManager, { mergeFileDetails } from './FileManager.js'
 import { truncateZimEntryTitleWords } from './misc.js'
-import { isZimLandingPage, isZimMainPage } from './pages.js'
+import { isZimMainPage, shouldKeepAllSections } from './pages.js'
 
 function getPageRenderUrl(pageDetail: PageDetail, dump: Dump): string {
-  const isLandingPage = isZimLandingPage(pageDetail.title, dump)
-  const leadSectionId = dump.nodet && !isLandingPage && !pageDetail.contentmodel && !pageDetail.missing ? config.filters.leadSectionId : ''
+  const keepAllSections = shouldKeepAllSections(pageDetail.title, pageDetail, dump)
+  const leadSectionId = dump.nodet && !keepAllSections && !pageDetail.contentmodel && !pageDetail.missing ? config.filters.leadSectionId : ''
   const oldid = dump.opts.stableRevision && pageDetail.stableRevisionId !== undefined ? pageDetail.stableRevisionId : undefined
   return Downloader.getPageUrl(pageDetail.title, { sectionId: leadSectionId, oldid, langVar: dump.langVar })
 }

@@ -36,6 +36,7 @@ type PageDetail = PageInfo & {
   pagelang?: string
   pagedir?: TextDirection
   contentmodel?: string
+  disambiguation?: boolean // pageprops.disambiguation (Disambiguator extension)
 }
 
 type FileToDownload = {
@@ -159,6 +160,7 @@ interface QueryRet {
   }
   pageprops?: {
     nogallery?: ''
+    disambiguation?: ''
   }
 
   thumbnail?: {
