@@ -10,7 +10,7 @@ import BaseURLDirector from './util/builders/url/base.director.js'
 import ApiURLDirector from './util/builders/url/api.director.js'
 import ActionParseURLDirector from './util/builders/url/action-parse.director.js'
 import { checkApiAvailability } from './util/mw-api.js'
-import { BLACKLISTED_NS } from './util/const.js'
+import { BLACKLISTED_NS, CATEGORIES_PARENT_DEPTH } from './util/const.js'
 import { config } from './config.js'
 
 export interface QueryOpts {
@@ -105,6 +105,7 @@ class MediaWiki {
   public baseUrl: URL
   public getCategories: boolean
   public categoriesPageSize: number
+  public categoriesParentDepth: number
   public namespaces: MWNamespaces = {}
   public namespacesToMirror: string[] = []
   public apiCheckPageTitle: PageTitle
@@ -199,6 +200,7 @@ class MediaWiki {
     this.#username = ''
     this.#password = ''
     this.getCategories = false
+    this.categoriesParentDepth = CATEGORIES_PARENT_DEPTH
 
     this.#actionApiPath = '/w/api.php'
     this.#wikiPath = '/wiki/'

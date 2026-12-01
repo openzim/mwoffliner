@@ -301,19 +301,37 @@ export async function getPages(mainPage?: PageTitle, pages: PageTitle[] = [], pa
   }
 
   if (MediaWiki.getCategories) {
-    // Categories can themselves belong to parent categories (subcategories), so we need to walk up the
-    // category tree until no new (unprocessed) category is discovered, to also capture root categories
-    const processedCategories = new Set<PageTitle>()
-    let categoriesToFetch = pagesToIgnore ? [...categorySet].filter((title: PageTitle) => !pagesToIgnore.includes(title)) : [...categorySet]
-
-    while (categoriesToFetch.length) {
-      categoriesToFetch.forEach((title) => processedCategories.add(title))
-
+    await walkUpCategoryTree(categorySet, MediaWiki.categoriesParentDepth, pagesToIgnore, async (categoriesToFetch, parentCategorySet) => {
       logger.debug(`Fetching category details of ${categoriesToFetch.join(', ')}`)
-      const newCategorySet = new Set<PageTitle>()
-      await getPagesByTitle(categoriesToFetch, 'categories', pagesToIgnore, allowedContentModels, newCategorySet)
+      await getPagesByTitle(categoriesToFetch, 'categories', pagesToIgnore, allowedContentModels, parentCategorySet)
+    })
+  }
+}
 
-      categoriesToFetch = [...newCategorySet].filter((title: PageTitle) => !processedCategories.has(title) && !pagesToIgnore.includes(title))
+/*
+ * Fetch the given categories, then walk up the category tree (categories can themselves belong to
+ * parent categories) for at most `parentDepth` levels, so that parent categories are captured
+ * without pulling in the whole category tree of the wiki. Each category is fetched only once, even
+ * when the tree contains loops.
+ */
+export async function walkUpCategoryTree(
+  categories: Iterable<PageTitle>,
+  parentDepth: number,
+  pagesToIgnore: PageTitle[],
+  fetchCategories: (categoriesToFetch: PageTitle[], parentCategorySet: Set<PageTitle>) => Promise<void>,
+): Promise<void> {
+  const processedCategories = new Set<PageTitle>()
+  let categoriesToFetch = [...categories].filter((title: PageTitle) => !pagesToIgnore.includes(title))
+
+  for (let depth = 0; categoriesToFetch.length; depth += 1) {
+    categoriesToFetch.forEach((title) => processedCategories.add(title))
+
+    const parentCategorySet = new Set<PageTitle>()
+    await fetchCategories(categoriesToFetch, parentCategorySet)
+    if (depth >= parentDepth) {
+      break
     }
+
+    categoriesToFetch = [...parentCategorySet].filter((title: PageTitle) => !processedCategories.has(title) && !pagesToIgnore.includes(title))
   }
 }
