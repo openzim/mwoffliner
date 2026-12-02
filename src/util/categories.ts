@@ -84,7 +84,7 @@ export function buildCategoryMemberList(
       const file = doc.createElement('img')
       file.classList.add('mw-file-description')
       // Special:Filepath work-around for file redirects
-      file.setAttribute('src', MediaWiki.webUrl.pathname + encodeURIComponent(`Special:Filepath/${encodeURIComponent(pageName)}?width=120`))
+      file.setAttribute('src', `${MediaWiki.webUrl.pathname}Special:FilePath/${encodeURIComponent(pageName.replace(/ /g, '_'))}?width=120`)
       file.setAttribute('style', 'width: auto; height: auto; max-width: 120px; max-height: 120px;')
       file.setAttribute('width', '120')
       file.setAttribute('height', '120')
