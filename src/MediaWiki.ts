@@ -57,6 +57,10 @@ export interface SiteInfoQueryResponse {
     id: number
     alias: string
   }[]
+  specialpagealiases?: {
+    realname: string
+    aliases: string[]
+  }[]
   allmessages: {
     name: string
     content: string
@@ -91,6 +95,9 @@ export interface SiteInfoSkin {
   unusable?: boolean
 }
 
+// Like MediaWiki, match special page names case-insensitively and regardless of spaces vs underscores
+const normalizeSpecialPageName = (name: string): string => name.replace(/_/g, ' ').trim().toLowerCase()
+
 class MediaWiki {
   private static instance: MediaWiki
 
@@ -111,6 +118,7 @@ class MediaWiki {
   public queryOpts: QueryOpts
   public urlDirector: BaseURLDirector
   public skin = 'vector' // Default fallback
+  #myLanguageAliases: Set<string>
 
   #wikiPath: string
   #indexPhpPath: string
@@ -207,6 +215,7 @@ class MediaWiki {
 
     this.namespaces = {}
     this.namespacesToMirror = []
+    this.#myLanguageAliases = new Set([normalizeSpecialPageName('MyLanguage')])
     this.apiCheckPageTitle = 'MediaWiki:Sidebar' as PageTitle
 
     this.queryOpts = {
@@ -381,6 +390,21 @@ class MediaWiki {
     })
   }
 
+  public setSpecialPageAliases(specialPageAliases: SiteInfoQueryResponse['specialpagealiases']) {
+    const myLanguage = (specialPageAliases || []).find(({ realname }) => realname === 'MyLanguage')
+    if (myLanguage) {
+      this.#myLanguageAliases = new Set([myLanguage.realname, ...myLanguage.aliases].map(normalizeSpecialPageName))
+    }
+  }
+
+  /**
+   * Whether this special page name (without namespace) is Special:MyLanguage, using its canonical or a localized
+   * name, e.g. "MyLanguage" or "Meine Sprache" on a German wiki
+   */
+  public isMyLanguageSpecialPage(name: string): boolean {
+    return this.#myLanguageAliases.has(normalizeSpecialPageName(name))
+  }
+
   public extractPageTitleFromHref(href: any): PageTitle {
     const extractPageTitleOrIdFromHref = (href: any): string => {
       try {
@@ -474,6 +498,7 @@ class MediaWiki {
     }
 
     this.setNamespaces(body.query, addNamespaces || [], onlyNamespaces || [])
+    this.setSpecialPageAliases(body.query.specialpagealiases)
     Gadgets.setGadgets(body.query.gadgets)
 
     const { url: licenseUrl, text: licenseName } = body.query.rightsinfo

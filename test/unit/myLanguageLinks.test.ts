@@ -28,6 +28,11 @@ describe('Special:MyLanguage links', () => {
       [],
       [],
     )
+    // Like on a German wiki: localized special page name and namespace, canonical names still work
+    MediaWiki.setSpecialPageAliases([
+      { realname: 'MyLanguage', aliases: ['Meine_Sprache', 'MyLanguage'] },
+      { realname: 'Search', aliases: ['Suche', 'Search'] },
+    ])
     MediaWiki.metaData = { langMw: 'en' } as any
 
     const existsMany = async (titles: string[]) => Object.fromEntries(titles.map((title) => [title, mirroredPages.has(title)]))
@@ -50,13 +55,28 @@ describe('Special:MyLanguage links', () => {
     expect(getMyLanguageTarget('Special:MyLanguage/Plasma')).toBe('Plasma')
     expect(getMyLanguageTarget('Spezial:MyLanguage/Plasma/Tips')).toBe('Plasma/Tips')
     expect(getMyLanguageTarget('Special:Mylanguage/Plasma')).toBe('Plasma')
+    expect(getMyLanguageTarget('Special:Search/Plasma')).toBeNull()
+    expect(getMyLanguageTarget('Special:MyLanguage')).toBeNull()
     expect(getMyLanguageTarget('Help:MyLanguage/Plasma')).toBeNull()
     expect(getMyLanguageTarget('MyLanguage/Plasma')).toBeNull()
     expect(getMyLanguageTarget('Plasma')).toBeNull()
   })
 
+  test('detects links to Special:MyLanguage using localized special page name', () => {
+    expect(getMyLanguageTarget('Spezial:Meine Sprache/Plasma')).toBe('Plasma')
+    expect(getMyLanguageTarget('Special:Meine Sprache/Plasma/Tips')).toBe('Plasma/Tips')
+    expect(getMyLanguageTarget('Spezial:Meine_Sprache/Plasma')).toBe('Plasma')
+    expect(getMyLanguageTarget('Spezial:meine sprache/Plasma')).toBe('Plasma')
+    expect(getMyLanguageTarget('Spezial:Suche/Plasma')).toBeNull()
+  })
+
   test('links to translation in current page language when it is in the ZIM', async () => {
     expect(await rewriteLink('/Special:MyLanguage/Plasma', 'de')).toBe('<a href="Plasma/de" title="Some title">link text</a>')
+  })
+
+  test('rewrites links using localized special page name', async () => {
+    expect(await rewriteLink('/Spezial:Meine_Sprache/Plasma', 'de')).toBe('<a href="Plasma/de" title="Some title">link text</a>')
+    expect(await rewriteLink('/Spezial:Meine_Sprache/Dolphin', 'de')).toBe('<a href="Dolphin" title="Some title">link text</a>')
   })
 
   test('links to target page when translation in current page language is not in the ZIM', async () => {
