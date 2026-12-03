@@ -1,7 +1,9 @@
+import { jest } from '@jest/globals'
 import domino from 'domino'
 import { rewriteUrls } from '../../../src/util/rewriteUrls.js'
 import MediaWiki from '../../../src/MediaWiki.js'
 import { Dump } from '../../../src/Dump.js'
+import RedisStore from '../../../src/RedisStore.js'
 import { makeLink } from '../../util.js'
 
 describe('rewriteUrls Kartographer maplinks', () => {
@@ -28,5 +30,18 @@ describe('rewriteUrls Kartographer maplinks', () => {
 
     expect($mapLink.nodeName).toEqual('A')
     expect($mapLink.getAttribute('href')).toEqual(expectedHref)
+  })
+
+  test('does not turn a page named Map in another namespace into a geo: link', async () => {
+    const existsMany = async (titles: string[]) => Object.fromEntries(titles.map((title) => [title, false]))
+    jest.spyOn(RedisStore, 'pagesStore', 'get').mockReturnValue({ existsMany } as any)
+    jest.spyOn(RedisStore, 'redirectsStore', 'get').mockReturnValue({ existsMany } as any)
+    const $doc = domino.createDocument()
+    const $link = makeLink($doc, '/wiki/Legends:Map/1/2/3', '', 'Legends:Map/1/2/3', 'Legends map')
+
+    await rewriteUrls('Berlin' as ZimPath, {} as Dump, [$link])
+
+    expect($link.getAttribute('href')).not.toMatch(/^geo:/)
+    jest.restoreAllMocks()
   })
 })

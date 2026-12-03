@@ -104,9 +104,10 @@ function rewriteUrlNoContentCheck(pagePath: ZimPath, dump: Dump, linkNode: Domin
           lon = deg({ E: 1, W: -1, O: 1 })
         }
       }
-    } else if (/\/[^/]+:Map\/\d+\//.test(href)) {
-      // Kartographer maplink, e.g. /wiki/Special:Map/17/52.36/13.50/en ; the Special
-      // namespace is localized (Spezial:Map, Sp%C3%A9cial:Map, ...) on non-English wikis
+    } else if (linkNode.hasAttribute('data-mw-kartographer') || /Special:Map/i.test(href)) {
+      // Kartographer maplink or mapframe, e.g. /wiki/Special:Map/17/52.36/13.50/en ; the Special
+      // namespace is localized on non-English wikis (Spezial:Map, Sp%C3%A9cial:Map, ...), so rely on
+      // the data-mw-kartographer attribute Kartographer puts on these links rather than on the href
       const parts = href.split('/')
       lat = parts[4]
       lon = parts[5]
