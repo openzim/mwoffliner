@@ -6,7 +6,7 @@ Unreleased
 * FIX: Fix parsing of jsConfigVars with whitespace before colon (@Sriram-Nambiar #2922)
 * FIX: Do not cut a character outside the BMP (e.g. an emoji) in half when truncating title words (@Sarthak-Shreshtha01 #2958)
 * FIX: Prevent files from being silently dropped when retried after host is marked complete (@Sriram-Nambiar #2956)
-* FIX: Only apply MediaWiki 1.46 hidden categories workaround on 1.46.0, upstream bug is fixed in 1.46.1 and 1.47 (@Shivansh1205 #2855)
+* FIX: Revert MediaWiki 1.46 hidden categories workaround, upstream bug only affects 1.46.0 and is fixed in 1.46.1 and 1.47 (@Shivansh1205 #2855)
 
 2.1.1
 * CHANGED: Use node-libzim 4.7.0 (libzim 9.8.2-1) (@benoit74 #2935)
