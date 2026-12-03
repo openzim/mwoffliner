@@ -217,6 +217,12 @@ describe('mwApi', () => {
       expect(MediaWiki.extractPageTitleFromHref(MediaWiki.getPageHref('Category:Blue whale (Animal)'))).toBe('Category:Blue whale (Animal)')
     })
 
+    test('page href with extra query parameters', () => {
+      expect(MediaWiki.getPageHref('Special:Filepath/Blue whale?.jpg', { width: '120' })).toBe('/wiki/Special%3AFilepath%2FBlue_whale%3F.jpg?width=120')
+      MediaWiki.wikiPath = '/index.php?title='
+      expect(MediaWiki.getPageHref('Special:Filepath/Blue whale?.jpg', { width: '120' })).toBe('/index.php?title=Special%3AFilepath%2FBlue_whale%3F.jpg&width=120')
+    })
+
     test('page revision URL does not depend on article path', () => {
       const expected = 'https://en.wikipedia.org/w/index.php?title=Blue_whale&oldid=42'
       expect(MediaWiki.getPageRevisionUrl('Blue whale', 42)).toBe(expected)

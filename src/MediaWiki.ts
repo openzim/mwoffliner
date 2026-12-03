@@ -194,11 +194,16 @@ class MediaWiki {
   }
 
   /**
-   * Server-relative URL of a page on the online wiki, honoring the wiki article path,
-   * e.g. `/wiki/Blue_whale` or `/index.php?title=Blue_whale`
+   * Server-relative URL of a page on the online wiki, honoring the wiki article path, with optional
+   * extra query parameters, e.g. `/wiki/Blue_whale?width=120` or `/index.php?title=Blue_whale&width=120`
    */
-  public getPageHref(title: string): string {
-    return this.webUrl.pathname + this.webUrl.search + encodeURIComponent(title.replace(/ /g, '_'))
+  public getPageHref(title: string, query: Record<string, string> = {}): string {
+    const href = this.webUrl.pathname + this.webUrl.search + encodeURIComponent(title.replace(/ /g, '_'))
+    const queryString = new URLSearchParams(query).toString()
+    if (!queryString) {
+      return href
+    }
+    return href + (this.articlePathTitleParam ? '&' : '?') + queryString
   }
 
   /**
