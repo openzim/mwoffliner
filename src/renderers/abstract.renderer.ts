@@ -914,7 +914,7 @@ export abstract class Renderer {
     const creatorLink =
       '<a class="external text" ' +
       `${lastEditedOnString ? `title="${lastEditedOnString}"` : ''} ` +
-      `href="${MediaWiki.webUrl.href}?title=${encodeURIComponent(pageTitle.replace(/ /g, '_'))}&oldid=${pageDetail.revisionId}">` +
+      `href="${MediaWiki.getPageRevisionUrl(pageTitle, pageDetail.revisionId)}">` +
       `${dump.mwMetaData.title || dump.mwMetaData.creator}</a>`
 
     const licenseLink =
