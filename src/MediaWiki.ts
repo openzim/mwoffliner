@@ -57,9 +57,6 @@ export interface SiteInfoQueryResponse {
     id: number
     alias: string
   }[]
-  interwikimap?: {
-    prefix: string
-  }[]
   allmessages: {
     name: string
     content: string
@@ -94,13 +91,6 @@ export interface SiteInfoSkin {
   unusable?: boolean
 }
 
-/**
- * Interwiki prefixes are case insensitive, and spaces / underscores around or inside them are equivalent
- */
-function normalizeInterwikiPrefix(prefix: string): string {
-  return prefix.replace(/_/g, ' ').trim().replace(/ +/g, '_').toLowerCase()
-}
-
 class MediaWiki {
   private static instance: MediaWiki
 
@@ -117,7 +107,6 @@ class MediaWiki {
   public categoriesPageSize: number
   public namespaces: MWNamespaces = {}
   public namespacesToMirror: string[] = []
-  public interwikiPrefixes: Set<string> = new Set()
   public apiCheckPageTitle: PageTitle
   public queryOpts: QueryOpts
   public urlDirector: BaseURLDirector
@@ -218,7 +207,6 @@ class MediaWiki {
 
     this.namespaces = {}
     this.namespacesToMirror = []
-    this.interwikiPrefixes = new Set()
     this.apiCheckPageTitle = 'MediaWiki:Sidebar' as PageTitle
 
     this.queryOpts = {
@@ -356,23 +344,6 @@ class MediaWiki {
     }
   }
 
-  public setInterwikiPrefixes(json: SiteInfoQueryResponse) {
-    this.interwikiPrefixes = new Set((json.interwikimap || []).map(({ prefix }) => normalizeInterwikiPrefix(prefix)))
-  }
-
-  /**
-   * Check if a title of a page in main namespace starts with an interwiki prefix (e.g. "MAG: Massive Action Game"
-   * when "mag" is an interwiki prefix). Such a page has been created before the interwiki prefix and is not reachable
-   * anymore: MediaWiki considers its title as a link to another wiki and refuses to parse it ("invalidtitle" error).
-   */
-  public isShadowedByInterwiki(title: string): boolean {
-    const colonIndex = title.indexOf(':')
-    if (colonIndex <= 0) {
-      return false
-    }
-    return this.interwikiPrefixes.has(normalizeInterwikiPrefix(title.substring(0, colonIndex)))
-  }
-
   public setNamespaces(json: SiteInfoQueryResponse, addNamespaces: number[], onlyNamespaces: number[]) {
     ;['namespaces', 'namespacealiases'].forEach((type) => {
       const entries = json[type]
@@ -503,7 +474,6 @@ class MediaWiki {
     }
 
     this.setNamespaces(body.query, addNamespaces || [], onlyNamespaces || [])
-    this.setInterwikiPrefixes(body.query)
     Gadgets.setGadgets(body.query.gadgets)
 
     const { url: licenseUrl, text: licenseName } = body.query.rightsinfo

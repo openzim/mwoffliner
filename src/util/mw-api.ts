@@ -70,11 +70,6 @@ export function filterPages(pages: QueryMwRet, pagesToIgnore: PageTitle[], allow
     return pagesToIgnore.includes(page.title) || pagesToIgnore.includes((page.title as string).replace(/ /g, '_') as PageTitle)
   }
 
-  // Namespace prefixes take precedence over interwiki prefixes, so only pages in main namespace can be shadowed
-  function interwikiFilter(page: PageInfo & QueryRet): boolean {
-    return page.ns === 0 && MediaWiki.isShadowedByInterwiki(page.title)
-  }
-
   // Filter pages without revisions (#2091)
   const revisionIssues = pages.filter(revisionFilter)
   if (revisionIssues.length > 0) {
@@ -93,17 +88,10 @@ export function filterPages(pages: QueryMwRet, pagesToIgnore: PageTitle[], allow
     logger.debug(`Ignoring pages in list: ${ignoreListIssues.join(', ')}`)
   }
 
-  // Filter pages not reachable anymore because their title now starts with an interwiki prefix (#2973)
-  const interwikiIssues = pages.filter(interwikiFilter)
-  if (interwikiIssues.length > 0) {
-    logger.warn(`Ignoring pages whose title starts with an interwiki prefix: ${interwikiIssues.map((p) => p.title).join(', ')}`)
-  }
-
   return pages
     .filter((p) => !revisionFilter(p))
     .filter((p) => !contentModelFilter(p))
     .filter((p) => !ignoredPagesFilter(p))
-    .filter((p) => !interwikiFilter(p))
 }
 
 async function processPagesAndSaveToRedis(pages: QueryMwRet, pagesToIgnore: PageTitle[], allowedContentModels: string[], categoryTitles: Set<PageTitle> = new Set()) {

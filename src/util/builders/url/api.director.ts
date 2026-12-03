@@ -40,7 +40,7 @@ export default class ApiURLDirector {
       .setQueryParams({
         action: 'query',
         meta: 'siteinfo|allmessages',
-        siprop: 'general|skins|rightsinfo|namespaces|namespacealiases|interwikimap',
+        siprop: 'general|skins|rightsinfo|namespaces|namespacealiases',
         ammessages: 'tagline',
         amenableparser: '1',
         list: 'gadgets',
