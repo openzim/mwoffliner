@@ -403,6 +403,9 @@ class Downloader {
 
       const resp = await this.getJSON<MwApiResponse>(reqUrl)
       Downloader.handleMWWarningsAndErrors(resp)
+      if (resp.query?.interwiki?.length) {
+        logger.warn(`Ignoring titles which are links to another wiki: ${resp.query.interwiki.map(({ title }) => title).join(', ')}`)
+      }
       const pages = Object.values(resp.query?.pages)
       pages.forEach((page) => filterRedirects(page))
 
