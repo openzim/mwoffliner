@@ -12,6 +12,7 @@ import ActionParseURLDirector from './util/builders/url/action-parse.director.js
 import { checkApiAvailability } from './util/mw-api.js'
 import { BLACKLISTED_NS } from './util/const.js'
 import { config } from './config.js'
+import { deepFreeze } from './util/freeze.js'
 
 export interface QueryOpts {
   action: string
@@ -108,7 +109,7 @@ class MediaWiki {
   public namespaces: MWNamespaces = {}
   public namespacesToMirror: string[] = []
   public apiCheckPageTitle: PageTitle
-  public queryOpts: QueryOpts
+  public queryOpts: Readonly<QueryOpts>
   public urlDirector: BaseURLDirector
   public skin = 'vector' // Default fallback
 
@@ -209,7 +210,7 @@ class MediaWiki {
     this.namespacesToMirror = []
     this.apiCheckPageTitle = 'MediaWiki:Sidebar' as PageTitle
 
-    this.queryOpts = {
+    this.queryOpts = deepFreeze({
       action: 'query',
       format: 'json',
       prop: 'info|redirects|revisions|categoryinfo|pageprops|categories',
@@ -223,7 +224,7 @@ class MediaWiki {
       redirects: false,
       formatversion: '2',
       maxlag: config.defaults.maxlag,
-    }
+    })
 
     this.#hasActionParseApi = null
     this.#hasCoordinates = null
