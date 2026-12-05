@@ -40,10 +40,11 @@ export default class ApiURLDirector {
       .setQueryParams({
         action: 'query',
         meta: 'siteinfo|allmessages',
-        siprop: 'general|skins|rightsinfo|namespaces|namespacealiases|specialpagealiases',
+        siprop: 'general|skins|rightsinfo|namespaces|namespacealiases',
         ammessages: 'tagline',
         amenableparser: '1',
         list: 'gadgets',
+        titles: 'Special:MyLanguage', // to get its title normalized by this wiki
         gaprop: 'id|metadata',
         gaallowedonly: '1',
         gaenabledonly: '1',

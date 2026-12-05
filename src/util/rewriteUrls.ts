@@ -189,14 +189,16 @@ async function checkIfPagesMirrored(pageTitles: PageTitle[]): Promise<[string[],
 
 /**
  * Get the target page of a link to Special:MyLanguage (used by Translate extension), e.g. "Plasma" for
- * "Special:MyLanguage/Plasma" or "Spezial:Meine Sprache/Plasma", or null if this is not a link to Special:MyLanguage
+ * "Special:MyLanguage/Plasma" or "Spezial:Meine_Sprache/Plasma" on a German wiki, or null if this is not a link to
+ * Special:MyLanguage
  */
 export function getMyLanguageTarget(pageTitle: string): PageTitle | null {
-  const match = pageTitle.match(/^([^:]+):([^/]+)\/(.+)$/)
-  if (!match || MediaWiki.namespaces[match[1].trim()]?.num !== -1 || !MediaWiki.isMyLanguageSpecialPage(match[2])) {
+  // Replacing spaces with underscores keeps the length, so the target can be cut from the original title
+  const prefix = `${MediaWiki.myLanguageTitle}/`.replace(/ /g, '_')
+  if (pageTitle.length <= prefix.length || !pageTitle.replace(/ /g, '_').startsWith(prefix)) {
     return null
   }
-  return match[3] as PageTitle
+  return pageTitle.substring(prefix.length) as PageTitle
 }
 
 /**
