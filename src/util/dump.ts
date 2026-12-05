@@ -2,7 +2,7 @@ import * as fs from 'fs'
 import * as logger from '../Logger.js'
 import Downloader from '../Downloader.js'
 import FileManager from './FileManager.js'
-import { getFullUrl, jsPath, cssPath, getRelativeFilePath, getMediaBase, replaceSafe } from './index.js'
+import { getFullUrl, jsPath, cssPath, getRelativeFilePath, getMediaBase, getSizeFromUrl, replaceSafe } from './index.js'
 import { config } from '../config.js'
 import MediaWiki from '../MediaWiki.js'
 import { Creator, StringItem } from '@openzim/libzim'
@@ -59,7 +59,10 @@ export async function processStylesheetContent(cssUrl: string, linkMedia: string
         const relativePath = pagePath ? getRelativeFilePath(pagePath, filepath) : isJs ? `__RELATIVE_FILE_PATH__${filepath}` : `../${filepath}`
         rewrittenCss = rewrittenCss.replace(url, relativePath.replace(/'/g, '%27').replace(/\(/g, '%28').replace(/\)/g, '%29'))
 
-        await FileManager.addFileToProcess(filepath, { url: urlHelper.serializeUrl(fullurl), kind: 'media' })
+        // Like for page media, keep the size so that the highest resolution is kept when the same file is also used
+        // elsewhere (e.g. in a page) with another size, rather than this one (see #3025)
+        const { mult, width } = getSizeFromUrl(fullurl)
+        await FileManager.addFileToProcess(filepath, { url: urlHelper.serializeUrl(fullurl), kind: 'media', mult, width })
       }
     }
 
