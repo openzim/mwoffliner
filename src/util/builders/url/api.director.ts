@@ -44,6 +44,7 @@ export default class ApiURLDirector {
         ammessages: 'tagline',
         amenableparser: '1',
         list: 'gadgets',
+        titles: 'Special:MyLanguage', // to get its title normalized by this wiki
         gaprop: 'id|metadata',
         gaallowedonly: '1',
         gaenabledonly: '1',

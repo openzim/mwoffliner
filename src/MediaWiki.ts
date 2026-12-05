@@ -57,6 +57,10 @@ export interface SiteInfoQueryResponse {
     id: number
     alias: string
   }[]
+  pages?: {
+    ns: number
+    title: string
+  }[]
   allmessages: {
     name: string
     content: string
@@ -111,6 +115,7 @@ class MediaWiki {
   public queryOpts: QueryOpts
   public urlDirector: BaseURLDirector
   public skin = 'vector' // Default fallback
+  #myLanguageTitle: string
 
   #wikiPath: string
   #indexPhpPath: string
@@ -207,6 +212,7 @@ class MediaWiki {
 
     this.namespaces = {}
     this.namespacesToMirror = []
+    this.#myLanguageTitle = 'Special:MyLanguage'
     this.apiCheckPageTitle = 'MediaWiki:Sidebar' as PageTitle
 
     this.queryOpts = {
@@ -381,6 +387,18 @@ class MediaWiki {
     })
   }
 
+  /**
+   * Title of Special:MyLanguage as normalized by this wiki, e.g. "Spezial:Meine Sprache" on a German wiki. Links in
+   * page HTML always use this normalized title.
+   */
+  public get myLanguageTitle(): string {
+    return this.#myLanguageTitle
+  }
+
+  public set myLanguageTitle(title: string) {
+    this.#myLanguageTitle = title
+  }
+
   public extractPageTitleFromHref(href: any): PageTitle {
     const extractPageTitleOrIdFromHref = (href: any): string => {
       try {
@@ -474,6 +492,10 @@ class MediaWiki {
     }
 
     this.setNamespaces(body.query, addNamespaces || [], onlyNamespaces || [])
+    const myLanguagePage = (body.query.pages || []).find(({ ns }) => ns === -1)
+    if (myLanguagePage) {
+      this.myLanguageTitle = myLanguagePage.title
+    }
     Gadgets.setGadgets(body.query.gadgets)
 
     const { url: licenseUrl, text: licenseName } = body.query.rightsinfo
