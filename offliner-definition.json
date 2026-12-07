@@ -51,6 +51,13 @@
       "minGraphemes": 1,
       "maxGraphemes": 30
     },
+    "customZimCreator": {
+      "type": "string",
+      "required": false,
+      "title": "ZIM Creator",
+      "description": "ZIM custom creator metadata. Also used as the {domain} placeholder of the ZIM name and filename when set.",
+      "minGraphemes": 1
+    },
     "customZimDescription": {
       "type": "string",
       "required": false,
@@ -346,6 +353,10 @@
     {
       "metadata": "LongDescription",
       "flag": "customZimLongDescription"
+    },
+    {
+      "metadata": "Creator",
+      "flag": "customZimCreator"
     },
     {
       "metadata": "Publisher",
