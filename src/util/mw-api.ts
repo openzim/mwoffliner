@@ -238,6 +238,7 @@ export function mwRetToPageDetail(pages: QueryMwRet): KVS<PageDetail> {
       ...(rev ? { revisionId: rev.revid, timestamp: rev.timestamp } : {}),
       ...(val.flagged?.stable_revid ? { stableRevisionId: val.flagged.stable_revid } : {}),
       ...(geo ? { coordinates: `${geo.lat};${geo.lon}` } : {}),
+      ...(val.pageprops?.disambiguation !== undefined ? { disambiguation: true } : {}),
     }
   }
   return ret

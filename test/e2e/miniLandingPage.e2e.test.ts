@@ -161,3 +161,48 @@ await testRenders(
   },
   ['ActionParse'],
 )
+
+/**
+ * Scenario 4: disambiguation page in pageList.
+ * Disambiguation pages are mostly made of links located outside the lead section, so they must not be trimmed in
+ * nodet mode (#2835) ; other pages must still be trimmed to the lead section.
+ */
+await testRenders(
+  'mini-disambiguation-page',
+  {
+    mwUrl: 'https://en.wikipedia.org',
+    pageList: 'Earth,Text',
+    adminEmail: 'test@kiwix.org',
+    format: ['nodet,nopic'],
+  },
+  async (outFiles) => {
+    describe('disambiguation page in nodet mode', () => {
+      for (const dump of outFiles) {
+        test(`zimcheck for ${dump.renderer} renderer [format: ${dump.format}]`, async () => {
+          await expect(zimcheck(dump.outFile)).resolves.not.toThrow()
+        })
+
+        test(`disambiguation page is not trimmed to lead section only (has section headings) [${dump.format}]`, async () => {
+          const textPageFromDump = await zimdump(`show --url "Text" ${dump.outFile}`)
+          const textPageDoc = domino.createDocument(textPageFromDump)
+          const headings = textPageDoc.querySelectorAll('.mw-heading')
+          expect(headings.length).toBeGreaterThan(0)
+        })
+
+        test(`other page is still trimmed to lead section only (no section headings) [${dump.format}]`, async () => {
+          const earthPageFromDump = await zimdump(`show --url "Earth" ${dump.outFile}`)
+          const earthPageDoc = domino.createDocument(earthPageFromDump)
+          const headings = earthPageDoc.querySelectorAll('.mw-heading')
+          expect(headings.length).toBe(0)
+        })
+      }
+    })
+
+    afterAll(() => {
+      if (!process.env.KEEP_ZIMS) {
+        rimraf.sync(`./${outFiles[0].testId}`)
+      }
+    })
+  },
+  ['ActionParse'],
+)

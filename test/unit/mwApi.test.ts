@@ -351,3 +351,19 @@ describe('mwRetToPageDetail — FlaggedRevs stableRevisionId extraction', () => 
     expect(result.Hamburg.stableRevisionId).toBe(400)
   })
 })
+
+describe('mwRetToPageDetail — disambiguation pages', () => {
+  test('flags pages having the disambiguation page property', () => {
+    const mockQueryRet: QueryMwRet = [
+      { title: 'Text' as PageTitle, ns: 0, contentmodel: 'wikitext', pageprops: { disambiguation: '' } } as any,
+      { title: 'Earth' as PageTitle, ns: 0, contentmodel: 'wikitext', pageprops: { nogallery: '' } } as any,
+      { title: 'Moon' as PageTitle, ns: 0, contentmodel: 'wikitext' } as any,
+    ]
+
+    const result = mwRetToPageDetail(mockQueryRet)
+
+    expect(result.Text.disambiguation).toBe(true)
+    expect(result.Earth.disambiguation).toBeUndefined()
+    expect(result.Moon.disambiguation).toBeUndefined()
+  })
+})
