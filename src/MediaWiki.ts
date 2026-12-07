@@ -399,6 +399,13 @@ class MediaWiki {
     this.#myLanguageTitle = title
   }
 
+  private setMyLanguageTitle(json: SiteInfoQueryResponse) {
+    const myLanguagePage = (json.pages || []).find(({ ns }) => ns === -1)
+    if (myLanguagePage) {
+      this.myLanguageTitle = myLanguagePage.title
+    }
+  }
+
   public extractPageTitleFromHref(href: any): PageTitle {
     const extractPageTitleOrIdFromHref = (href: any): string => {
       try {
@@ -492,10 +499,7 @@ class MediaWiki {
     }
 
     this.setNamespaces(body.query, addNamespaces || [], onlyNamespaces || [])
-    const myLanguagePage = (body.query.pages || []).find(({ ns }) => ns === -1)
-    if (myLanguagePage) {
-      this.myLanguageTitle = myLanguagePage.title
-    }
+    this.setMyLanguageTitle(body.query)
     Gadgets.setGadgets(body.query.gadgets)
 
     const { url: licenseUrl, text: licenseName } = body.query.rightsinfo
