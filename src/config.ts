@@ -1,6 +1,8 @@
 import { LIB_VERSION } from './version.js'
+import { deepFreeze } from './util/freeze.js'
 
-const config = {
+// Frozen, so that no part of the scraper can modify the configuration for the others
+const config = deepFreeze({
   userAgent: `MWOffliner/${LIB_VERSION}`,
 
   defaults: {
@@ -128,7 +130,7 @@ const config = {
       htmlRedirect: './templates/html_redirect.html',
     },
   },
-}
+})
 
 type Config = typeof config
 

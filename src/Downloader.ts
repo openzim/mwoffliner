@@ -120,6 +120,13 @@ type URLDirector = ActionParseURLDirector
 /**
  * Downloader is a class providing content retrieval functionalities for both Mediawiki and S3 remote instances.
  */
+/**
+ * Request options are shared by all concurrent requests, so freeze them and their headers (each set of options gets its
+ * own headers object): modifying them in place, e.g. to add a header for one request, would leak to other requests
+ * (see #2810). HTTP agents are not frozen, they hold the connection pools.
+ */
+const freezeRequestOptions = (options: AxiosRequestConfig): Readonly<AxiosRequestConfig> => Object.freeze({ ...options, headers: Object.freeze({ ...options.headers }) })
+
 class Downloader {
   private static instance: Downloader
   public static getInstance() {
@@ -132,10 +139,10 @@ class Downloader {
   private _pageRequestInterval: number
   private _webp: boolean = false
   private _requestTimeout: number
-  private _basicRequestOptions: AxiosRequestConfig
-  private _arrayBufferRequestOptions: AxiosRequestConfig
-  private _jsonRequestOptions: AxiosRequestConfig
-  private _streamRequestOptions: AxiosRequestConfig
+  private _basicRequestOptions: Readonly<AxiosRequestConfig>
+  private _arrayBufferRequestOptions: Readonly<AxiosRequestConfig>
+  private _jsonRequestOptions: Readonly<AxiosRequestConfig>
+  private _streamRequestOptions: Readonly<AxiosRequestConfig>
   public trustedJs: string[] = []
   public customCssUrls: string[] = []
   public customJsUrls: string[] = []
@@ -259,7 +266,7 @@ class Downloader {
       ...backoffOptions,
     }
 
-    this._basicRequestOptions = {
+    this._basicRequestOptions = freezeRequestOptions({
       // HTTP agent pools with 'keepAlive' to reuse TCP connections, so it's faster
       // Set cookie jar and use special Http(s)CookieAgent so that cookies are automatically intercepted and persisted across calls
       httpAgent: new HttpCookieAgent({ cookies: { jar: this.cookierJar as any }, keepAlive: true }),
@@ -275,15 +282,15 @@ class Downloader {
       validateStatus(status) {
         return (status >= 200 && status < 300) || status === 304
       },
-    }
+    })
 
-    this._arrayBufferRequestOptions = {
+    this._arrayBufferRequestOptions = freezeRequestOptions({
       ...this.basicRequestOptions,
       responseType: 'arraybuffer',
       method: 'GET',
-    }
+    })
 
-    this._jsonRequestOptions = {
+    this._jsonRequestOptions = freezeRequestOptions({
       ...this.basicRequestOptions,
       headers: {
         ...this.basicRequestOptions.headers,
@@ -292,9 +299,9 @@ class Downloader {
       },
       responseType: 'text',
       method: 'GET',
-    }
+    })
 
-    this._streamRequestOptions = {
+    this._streamRequestOptions = freezeRequestOptions({
       ...this.basicRequestOptions,
       headers: {
         ...this.basicRequestOptions.headers,
@@ -303,7 +310,7 @@ class Downloader {
       },
       responseType: 'stream',
       method: 'GET',
-    }
+    })
   }
 
   private reset() {
