@@ -77,6 +77,40 @@ describe('Download CSS or JS Module', () => {
     expect(urlHelper.deserializeUrl(redisValue.url)).toBe('https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/Commons-logo.svg/64px-Commons-logo.svg.png')
   })
 
+  describe('image used both in CSS and in a page with different sizes', () => {
+    // Like on fr.wikiversity, where site CSS uses a 22px thumbnail which Wikimedia refuses to generate, while main page
+    // uses a 40px thumbnail of the same image, both stored at the same path (see #3025)
+    const cssUrl = 'https://fr.wikiversity.org/w/load.php?lang=fr&modules=site.styles&only=styles&skin=vector-2022'
+    const css = '.wikidata { background-image: url(//thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Wikidata-logo.svg/22px-Wikidata-logo.svg.png); }'
+    const cssImageUrl = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Wikidata-logo.svg/22px-Wikidata-logo.svg.png'
+    const pageImageUrl = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Wikidata-logo.svg/40px-Wikidata-logo.svg.png'
+    const path = '_assets_/d1f33b1cb42dc60ec0e42c6954875701/Wikidata-logo.svg.png'
+    const addPageImage = () => FileManager.addManyFilesToProcess({ [path]: { url: urlHelper.serializeUrl(pageImageUrl), kind: 'image', width: 40, displayWidth: 40 } })
+
+    test('keeps size of CSS image', async () => {
+      await processStylesheetContent(cssUrl, '', css, '' as ZimPath)
+      const redisValue = await RedisStore.filesStore.get(path)
+      expect(urlHelper.deserializeUrl(redisValue.url)).toBe(cssImageUrl)
+      expect(redisValue.width).toBe(22)
+    })
+
+    test('keeps higher resolution page image when CSS is processed first', async () => {
+      await processStylesheetContent(cssUrl, '', css, '' as ZimPath)
+      await addPageImage()
+      const redisValue = await RedisStore.filesStore.get(path)
+      expect(urlHelper.deserializeUrl(redisValue.url)).toBe(pageImageUrl)
+      expect(redisValue.width).toBe(40)
+    })
+
+    test('keeps higher resolution page image when page is processed first', async () => {
+      await addPageImage()
+      await processStylesheetContent(cssUrl, '', css, 'pageTitle' as ZimPath)
+      const redisValue = await RedisStore.filesStore.get(path)
+      expect(urlHelper.deserializeUrl(redisValue.url)).toBe(pageImageUrl)
+      expect(redisValue.width).toBe(40)
+    })
+  })
+
   test('rewrite CSS with encoded image', async () => {
     const rewrittenCSS = await processStylesheetContent(
       'https://minecraft.wiki/load.php?lang=en&modules=ext.gadget.site-styles&only=styles&skin=vector',
