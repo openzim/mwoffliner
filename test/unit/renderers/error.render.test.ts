@@ -48,6 +48,28 @@ describe('ErrorRenderer', () => {
       expect(matchingRule.name).toBe('404 return code')
       expect(matchingRule.detailsMessageKey).toBe('DELETED_PAGE')
     })
+    it('should handle invalid title error as a soft failure', async () => {
+      // e.g. "MAG: Massive Action Game" on nl.wikipedia, after "mag" became an interwiki prefix (#2973)
+      const matchingRule = findFirstMatchingRule({
+        urlCalled: 'https://nl.wikipedia.org/w/api.php?action=parse&format=json&prop=modules%7Cjsconfigvars&page=MAG%3A+Massive+Action+Game&formatversion=2',
+        errorCode: null,
+        httpReturnCode: 200,
+        responseContentType: 'application/json; charset=utf-8',
+        responseData: {
+          error: {
+            code: 'invalidtitle',
+            info: 'Bad title "MAG:_Massive_Action_Game".',
+          },
+        },
+      })
+      expect(matchingRule).not.toBeNull()
+      expect(matchingRule.name).toBe('invalid title error')
+      expect(matchingRule.detailsMessageKey).toBe('INVALID_TITLE')
+      expect(matchingRule.isHardFailure).toBe(false)
+      MediaWiki.base = 'https://nl.wikipedia.org'
+      const rendererError = renderDownloadError(matchingRule, new Dump('', '', {} as any, {} as any, undefined, translator), 'MAG: Massive Action Game' as PageTitle)
+      expect(rendererError).toContain('The title of this page is not valid anymore on nl.wikipedia.org server')
+    })
     it('should handle delete page message', async () => {
       const matchingRule = findFirstMatchingRule({
         urlCalled: 'https://www.acme.com/api.php?action=parse&format=json&tile=page',

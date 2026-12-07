@@ -70,6 +70,20 @@ const matchingRules: MatchingRule[] = [
     isHardFailure: false,
   },
   {
+    // e.g. page created before an interwiki prefix matching the beginning of its title was added (#2973)
+    name: 'invalid title error',
+    errorCodes: null,
+    urlContains: null,
+    httpReturnCodes: null,
+    contentTypes: null,
+    responseIsEmpty: false,
+    rawResponseDataContains: null,
+    jsonResponseDataContains: [{ key: 'error.code', valueContains: ['invalidtitle'] }],
+    detailsMessageKey: 'INVALID_TITLE',
+    displayThirdLine: true,
+    isHardFailure: false,
+  },
+  {
     name: 'permission denied error',
     errorCodes: null,
     urlContains: null,

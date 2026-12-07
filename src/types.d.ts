@@ -172,6 +172,7 @@ interface QueryRet {
 
 interface MwApiQueryResponse {
   normalized?: Array<{ from: string; to: string }>
+  interwiki?: Array<{ title: string; iw: string }>
   pages: {
     [pageId: string]: PageInfo & QueryRet
   }

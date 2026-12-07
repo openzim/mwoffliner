@@ -38,6 +38,7 @@
 	"DOWNLOAD_ERRORS_HEADING": "Oops. Page not found.",
 	"DOWNLOAD_ERRORS_MESSAGE": "The requested page '{{pageTitle}}' is not available inside this ZIM, it was not possible to retrieve it from {{server}}.",
 	"DOWNLOAD_ERRORS_LINE1_DELETED_PAGE": "This page was deleted after we compiled the list of pages to retrieve but before we fetched it to build the ZIM you are browsing.",
+	"DOWNLOAD_ERRORS_LINE1_INVALID_TITLE": "The title of this page is not valid anymore on {{server}} server, for instance because it now starts with a prefix used to link to another wiki.",
 	"DOWNLOAD_ERRORS_LINE1_PERMISSION_DENIED": "Access to this page is restricted on {{server}} server. It requires special permissions that are not available during the ZIM scraping process.",
 	"DOWNLOAD_ERRORS_LINE1_CATEGORY_LOCKDOWN": "Access to this page is restricted by a category-based lockdown on {{server}} server. The required category permissions are not available during the ZIM scraping process.",
 	"DOWNLOAD_ERRORS_LINE1_CLIENT_SIDE_TIMEOUT": "When the ZIM you are browsing was built, {{server}} server failed to give details about this page HTML in a timely manner.",
