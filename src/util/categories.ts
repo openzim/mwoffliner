@@ -163,7 +163,7 @@ export async function buildCategoryTypeItems(
 
       // Create a copy so we can alter it without altering current page content
       const partial = doc.createElement('div')
-      partial.innerHTML = section.outerHTML
+      partial.appendChild(section.cloneNode(true))
 
       // Rewrite URLs in partial
       await rewriteUrlsOfDoc(partial, partialZimPath, dump)
@@ -177,6 +177,7 @@ export async function buildCategoryTypeItems(
     }
     page++
   }
+  categoryMembers[type].length = 0
 }
 
 function buildPaginationLink(doc: Document, targetPage: number, text: string, idName: string, partialUrl: string): HTMLAnchorElement {
