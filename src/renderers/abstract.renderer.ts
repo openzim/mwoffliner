@@ -195,7 +195,11 @@ export abstract class Renderer {
       // If undefined displayed width, then take the best <source> resolution
       const videoSourceElWidth = Number(videoSourceEl.getAttribute('data-file-width') || videoSourceEl.getAttribute('data-width') || 0)
       if (!videoDisplayedWidth) {
-        const chosenVideoSourceElWidth = chosenVideoSourceEl ? chosenVideoSourceEl.getAttribute('data-file-width') || chosenVideoSourceEl.getAttribute('data-width') || 0 : 0
+        // Nota: Number() is needed for the comparisons below, getAttribute returns a string and the
+        // strict equality of the VP9 tie-break would never hold against the width of the other source
+        const chosenVideoSourceElWidth = Number(
+          chosenVideoSourceEl ? chosenVideoSourceEl.getAttribute('data-file-width') || chosenVideoSourceEl.getAttribute('data-width') || 0 : 0,
+        )
         if (videoSourceElWidth > chosenVideoSourceElWidth || (videoSourceElWidth === chosenVideoSourceElWidth && urlPathEndsWith(videoSourceEl.getAttribute('src'), '.vp9.webm'))) {
           DOMUtils.deleteNode(chosenVideoSourceEl)
           chosenVideoSourceEl = videoSourceEl
