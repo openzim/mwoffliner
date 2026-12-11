@@ -155,6 +155,28 @@ the command line options and common issues.
 
 Need help? [![Join Slack](https://img.shields.io/badge/Join%20us%20on%20Slack%20%23mwoffliner-2EB67D)](https://slack-invite.kiwix.org)
 
+### Memory limits
+
+Big wikis need a lot of memory, so `mwoffliner` sizes the V8 heap and stack from the budgets the
+process actually has, rather than from hardcoded values:
+
+- `--maxMemoryPercent` (default: `50`) — share of the available memory the JS heap may use. When
+  running in a container this is the container memory limit. The rest of the budget is needed by
+  libzim, the ZIM fulltext index and, in the container image, by Redis.
+- `--maxStackPercent` (default: `80`) — share of the stack (`ulimit -s`) V8 may use. Giving V8 the
+  whole stack makes deep recursion crash the process with `SIGSEGV` instead of raising a catchable
+  error.
+
+V8 reads both limits when the process starts, before `mwoffliner` gets a chance to run, so these two
+options are applied by the launcher of the container image. When running `mwoffliner` directly from a
+local installation they are only reported, and you set the limits yourself:
+
+```sh
+NODE_OPTIONS=--max-old-space-size=8192 mwoffliner --mwUrl=... --adminEmail=...
+# --stack-size is not allowed in NODE_OPTIONS, it has to be given to node directly
+node --stack-size=6553 ./lib/cli.js --mwUrl=... --adminEmail=...
+```
+
 ## Installation
 
 The recommended way to install and run `mwoffliner` is using the pre-built Docker container:

@@ -1,4 +1,4 @@
-#!/usr/bin/env -S node --max-old-space-size=9000 --stack-size=42000 --enable-source-maps
+#!/usr/bin/env -S node --enable-source-maps
 
 'use strict'
 
@@ -8,6 +8,8 @@ import { parameterDescriptions, requiredParams } from './parameterList.js'
 import * as logger from './Logger.js'
 import { AxiosError } from 'axios'
 import { cleanupAxiosError } from './util/misc.js'
+import { getMaxOldSpaceSizeMb, getStackSizeKb } from './limits.js'
+import v8 from 'v8'
 
 import * as mwofflinerLib from './mwoffliner.lib.js'
 
@@ -29,6 +31,37 @@ Usage: npm run mwoffliner -- --help`,
 // If the value is not a valid level, default to 'info' and let sanitize_all report it.
 const earlyLogLevel = argv.logLevel
 logger.setLogLevel(logger.logLevels.includes(earlyLogLevel) ? earlyLogLevel : 'info')
+
+/* ***********************************/
+/* MEMORY LIMITS HAVE BEEN SET WHEN  */
+/* THIS PROCESS STARTED, CHECK THEM  */
+/* ***********************************/
+
+// V8 reads its memory limits when the process starts, so --maxMemoryPercent and --maxStackPercent can
+// only be honored by whoever launches node, which the container wrapper does (see docker/mwoffliner.sh).
+// Warn when they have been asked for but did not make it through, instead of silently ignoring them.
+if (argv.maxMemoryPercent !== undefined) {
+  const requestedHeapMb = getMaxOldSpaceSizeMb(Number(argv.maxMemoryPercent))
+  // Nota: heap_size_limit is slightly above --max-old-space-size, which only sizes the old space
+  const actualHeapMb = Math.round(v8.getHeapStatistics().heap_size_limit / 1024 / 1024)
+  if (actualHeapMb < requestedHeapMb * 0.9) {
+    logger.warn(
+      `--maxMemoryPercent asks for a [${requestedHeapMb} MiB] heap but this node process has been started with a [${actualHeapMb} MiB] one. ` +
+        `Run mwoffliner from its container image, or set NODE_OPTIONS=--max-old-space-size=${requestedHeapMb} yourself.`,
+    )
+  }
+}
+
+if (argv.maxStackPercent !== undefined && !process.execArgv.some((execArg) => execArg.startsWith('--stack-size'))) {
+  const requestedStackKb = getStackSizeKb(Number(argv.maxStackPercent))
+  if (requestedStackKb !== null) {
+    logger.warn(
+      `--maxStackPercent has been given but this node process has not been started with --stack-size. ` +
+        `Run mwoffliner from its container image, or start node with --stack-size=${requestedStackKb} yourself ` +
+        `(--stack-size is not allowed in NODE_OPTIONS).`,
+    )
+  }
+}
 
 /* ***********************************/
 /* TMPDIR OVERRIDE HAS TO BE HANDLED */
