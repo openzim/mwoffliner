@@ -15,20 +15,7 @@ const config = {
   filters: {
     /* All DOM nodes with one of these styles will be removed */
     /* On Wikivoyage 'noprint' remove also top banners like on 'South America'. */
-    cssClassBlackList: [
-      'noprint',
-      'metadata',
-      'ambox',
-      'stub',
-      'topicon',
-      'magnify',
-      'navbar',
-      'mw-kartographer-container',
-      'mw-dismissable-notice',
-      'navigation-only',
-      'listing-sister-icons',
-      'owid-frame',
-    ],
+    cssClassBlackList: ['noprint', 'metadata', 'ambox', 'stub', 'topicon', 'magnify', 'navbar', 'mw-dismissable-notice', 'navigation-only', 'listing-sister-icons', 'owid-frame'],
 
     /* Additional black list if only intro is dumped */
     nodetCssClassBlackList: ['mw-ref'],
