@@ -39,6 +39,8 @@ export async function sanitize_all(argv: any) {
     mwActionApiPath,
     mwModulePath,
     categoriesPageSize,
+    maxMemoryPercent,
+    maxStackPercent,
     mathJaxSource,
     mathJaxConfig,
     mathJaxEntryPoint,
@@ -58,6 +60,9 @@ export async function sanitize_all(argv: any) {
   sanitize_speed(speed)
 
   sanitizeCategoriesPageSize(categoriesPageSize)
+
+  sanitizePercentage(maxMemoryPercent, 'maxMemoryPercent')
+  sanitizePercentage(maxStackPercent, 'maxStackPercent')
 
   // sanitizing longDescription
   sanitizeStringMaxLength(customZimLongDescription, 'customZimLongDescription', 4000)
@@ -213,6 +218,22 @@ export function sanitizeCategoriesPageSize(categoriesPageSize: any) {
     if (!Number.isInteger(numCategoriesPageSize)) {
       throw new Error('categoriesPageSize must be integer.')
     }
+  }
+}
+
+export function sanitizePercentage(percentage: any, name: string) {
+  if (percentage === undefined || percentage === null) {
+    return
+  }
+  const numPercentage = Number(percentage)
+  if (isNaN(numPercentage)) {
+    throw new Error(`${name} must be a number.`)
+  }
+  if (!Number.isInteger(numPercentage)) {
+    throw new Error(`${name} must be an integer.`)
+  }
+  if (numPercentage <= 0 || numPercentage > 100) {
+    throw new Error(`${name} must be a percentage between 1 and 100.`)
   }
 }
 

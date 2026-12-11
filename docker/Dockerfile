@@ -15,7 +15,8 @@ RUN mv /root/.bashrc /root/.old-bashrc
 COPY docker/.custom-bashrc /root/.bashrc
 
 ENV REDIS=/dev/shm/redis.sock
-RUN printf '#!/bin/bash\n/usr/local/bin/mwoffliner --redis=$REDIS "$@"' > /usr/local/sbin/mwoffliner
+# Takes precedence over the npm shim in /usr/local/bin, /usr/local/sbin comes first in PATH
+COPY docker/mwoffliner.sh /usr/local/sbin/mwoffliner
 RUN chmod +x /usr/local/sbin/mwoffliner
 
 # Install dependencies

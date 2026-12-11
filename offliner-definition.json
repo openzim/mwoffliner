@@ -234,6 +234,22 @@
       "required": false,
       "description": "Controls scraping speed. 1 is the default, 0.1 makes it ten times slower, 10 makes it ten times faster. Values above 1 must be integers (number of parallel workers)."
     },
+    "maxMemoryPercent": {
+      "type": "integer",
+      "required": false,
+      "title": "Max memory percent",
+      "description": "Percentage of the memory available to the task that the JS heap is allowed to use (default is 50). The rest is needed by libzim, the fulltext index and Redis.",
+      "min": 1,
+      "max": 100
+    },
+    "maxStackPercent": {
+      "type": "integer",
+      "required": false,
+      "title": "Max stack percent",
+      "description": "Percentage of the stack available to the task that V8 is allowed to use (default is 80). Claiming all of it turns stack overflows into crashes instead of catchable errors.",
+      "min": 1,
+      "max": 100
+    },
     "withoutZimFullTextIndex": {
       "type": "boolean",
       "title": "Without ZIM Full Text Index",

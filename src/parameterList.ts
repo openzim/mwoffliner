@@ -31,6 +31,10 @@ export const parameterDescriptions = {
   redis: 'Redis path (redis:// URL or path to UNIX socket)',
   requestTimeout: 'Request timeout in seconds (default is 120s)',
   resume: 'Skip already existing/created ZIM files',
+  maxMemoryPercent:
+    'Percentage of the memory available to the process (container limit when running in a container) that the JS heap is allowed to use (default: 50). Only honored when mwoffliner is started by its container wrapper, since V8 reads this limit before mwoffliner runs.',
+  maxStackPercent:
+    'Percentage of the stack available to the process (`ulimit -s`) that V8 is allowed to use (default: 80). Only honored when mwoffliner is started by its container wrapper, since V8 reads this limit before mwoffliner runs.',
   speed: 'Controls scraping speed. 1 is the default, 0.1 makes it ten times slower, 10 makes it ten times faster. Values above 1 must be integers (number of parallel workers).',
   logLevel: 'Set the log level. One of: "debug", "info", "warn", "error", "silent" (default: "info"). All messages at the given level and above are printed.',
   withoutZimFullTextIndex: "Don't include a fulltext search index to the ZIM",
