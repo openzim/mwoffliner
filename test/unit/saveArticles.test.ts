@@ -239,4 +239,42 @@ describe('savePages', () => {
     expect(addedItems.length).toBe(1)
     expect(addedItems[0].title).toBe(`${'a'.repeat(MAX_WORD_LENGTH)} ${'f'.repeat(MAX_WORD_LENGTH - 1)} ${'c'.repeat(MAX_WORD_LENGTH)} ${'d'.repeat(MAX_WORD_LENGTH)}`)
   })
+
+  test('Pages are not downloaded faster than they are stored', async () => {
+    const { dump } = await setupScrapeClasses() // en wikipedia
+    await RenderingContext.createRenderers(RENDERERS_LIST[0] as renderName)
+
+    const pageTitles = ['London', 'Paris', 'Berlin', 'Madrid', 'Rome'] as PageTitle[]
+    const _pagesDetail = await Downloader.getPagesByTitle(pageTitles)
+    const pagesDetail = mwRetToPageDetail(_pagesDetail)
+    const { pagesStore: pageDetailStore } = RedisStore
+    await pageDetailStore.flush()
+    await pageDetailStore.setMany(pagesDetail)
+
+    let pendingItems = 0
+    let maxPendingItems = 0
+    let addedItems = 0
+
+    await savePages(
+      {
+        async addItem() {
+          pendingItems += 1
+          maxPendingItems = Math.max(maxPendingItems, pendingItems)
+          // simulate a ZIM creator which is slower than page download
+          await new Promise((resolve) => setTimeout(resolve, 200))
+          pendingItems -= 1
+          addedItems += 1
+          return null
+        },
+      } as any,
+      dump,
+    )
+
+    // Every page which has been downloaded must have been stored by the time savePages returns, otherwise
+    // pages pile up in memory while the scraper keeps downloading at full speed, see #3032
+    expect(dump.status.pages.success).toBeGreaterThan(0)
+    expect(addedItems).toBe(dump.status.pages.success)
+    // And the ZIM creator must never be given more items at once than there are workers downloading pages
+    expect(maxPendingItems).toBeLessThanOrEqual(Downloader.workers)
+  }, 120000)
 })
