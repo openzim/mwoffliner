@@ -11,7 +11,7 @@ import { Dump } from '../Dump.js'
 import Downloader from '../Downloader.js'
 import { rewriteUrlsOfDoc } from '../util/rewriteUrls.js'
 import { footerTemplate } from '../Templates.js'
-import { getFullUrl, getMediaBase, getRelativeFilePath, encodePageTitleForZimHtmlUrl, makeZimPath } from '../util/misc.js'
+import { getFullUrl, getMediaBase, getRelativeFilePath, encodePageTitleForZimHtmlUrl, makeZimPath, urlPathEndsWith } from '../util/misc.js'
 import { processStylesheetContent } from '../util/dump.js'
 import { isMainPage, isSubpage, isZimLandingPage } from '../util/pages.js'
 import { buildCategoryTypeItems } from '../util/categories.js'
@@ -169,7 +169,7 @@ export abstract class Renderer {
 
     // Take into account the rare edge case where <video> has no <source> child
     if (videoSourceEls.length === 0) {
-      if (originalSrc && originalSrc.endsWith('.webm')) {
+      if (urlPathEndsWith(originalSrc, '.webm')) {
         // If video has a webm `src` attribute, this is an acceptable src
         return videoEl
       } else {
@@ -187,7 +187,7 @@ export abstract class Renderer {
     let chosenVideoSourceEl: DominoElement = null
     videoSourceEls.forEach((videoSourceEl: DominoElement) => {
       // Ignore non-webm sources
-      if (!videoSourceEl.getAttribute('src').endsWith('.webm')) {
+      if (!urlPathEndsWith(videoSourceEl.getAttribute('src'), '.webm')) {
         DOMUtils.deleteNode(videoSourceEl)
         return
       }
@@ -196,7 +196,7 @@ export abstract class Renderer {
       const videoSourceElWidth = Number(videoSourceEl.getAttribute('data-file-width') || videoSourceEl.getAttribute('data-width') || 0)
       if (!videoDisplayedWidth) {
         const chosenVideoSourceElWidth = chosenVideoSourceEl ? chosenVideoSourceEl.getAttribute('data-file-width') || chosenVideoSourceEl.getAttribute('data-width') || 0 : 0
-        if (videoSourceElWidth > chosenVideoSourceElWidth || (videoSourceElWidth === chosenVideoSourceElWidth && videoSourceEl.getAttribute('src').endsWith('.vp9.webm'))) {
+        if (videoSourceElWidth > chosenVideoSourceElWidth || (videoSourceElWidth === chosenVideoSourceElWidth && urlPathEndsWith(videoSourceEl.getAttribute('src'), '.vp9.webm'))) {
           DOMUtils.deleteNode(chosenVideoSourceEl)
           chosenVideoSourceEl = videoSourceEl
           return
@@ -216,7 +216,7 @@ export abstract class Renderer {
 
         // Resolution of source is higher than displayed resolution
         else if (widthDiff >= 0) {
-          if (bestWidthDiff < 0 || widthDiff < bestWidthDiff || (widthDiff === bestWidthDiff && videoSourceEl.getAttribute('src').endsWith('.vp9.webm'))) {
+          if (bestWidthDiff < 0 || widthDiff < bestWidthDiff || (widthDiff === bestWidthDiff && urlPathEndsWith(videoSourceEl.getAttribute('src'), '.vp9.webm'))) {
             DOMUtils.deleteNode(chosenVideoSourceEl)
             chosenVideoSourceEl = videoSourceEl
             bestWidthDiff = widthDiff
@@ -226,7 +226,7 @@ export abstract class Renderer {
 
         // Resolution of source is smaller than displayed resolution
         else {
-          if (widthDiff > bestWidthDiff || (widthDiff === bestWidthDiff && videoSourceEl.getAttribute('src').endsWith('.vp9.webm'))) {
+          if (widthDiff > bestWidthDiff || (widthDiff === bestWidthDiff && urlPathEndsWith(videoSourceEl.getAttribute('src'), '.vp9.webm'))) {
             DOMUtils.deleteNode(chosenVideoSourceEl)
             chosenVideoSourceEl = videoSourceEl
             bestWidthDiff = widthDiff
@@ -271,7 +271,7 @@ export abstract class Renderer {
     // Dive into audio sources and choose best one: for now, preferably the first ogg one, otherwise the first one
     let chosenAudioSourceEl: DominoElement = null
     function isOggAudio(audioEl: DominoElement) {
-      return audioEl.getAttribute('type')?.startsWith('audio/ogg') || audioEl.getAttribute('src')?.endsWith('.ogg')
+      return audioEl.getAttribute('type')?.startsWith('audio/ogg') || urlPathEndsWith(audioEl.getAttribute('src'), '.ogg')
     }
     audioSourceEls.forEach((audioSourceEl: DominoElement) => {
       if (!chosenAudioSourceEl) {

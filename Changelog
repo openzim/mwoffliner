@@ -8,6 +8,7 @@ Unreleased
 * FIX: Prevent files from being silently dropped when retried after host is marked complete (@Sriram-Nambiar #2956)
 * FIX: Do not let downloaded pages pile up in memory while waiting to be stored, causing out-of-memory on big ZIMs (@benoit74 #3032)
 * CHANGED: Size V8 heap and stack from the memory and stack budgets of the process, with new `--maxMemoryPercent` and `--maxStackPercent` options, instead of hardcoded values (@benoit74 #3032)
+* FIX: Do not drop audio/video whose source URL carries tracking query parameters (@benoit74 #3037)
 
 2.1.1
 * CHANGED: Use node-libzim 4.7.0 (libzim 9.8.2-1) (@benoit74 #2935)
