@@ -163,6 +163,46 @@ describe('MediaTreatment', () => {
       expect(ret.videoDependencies).toEqual(['https://upload.wikimedia.org/wikipedia/commons/a/a1/Spoken.ogg?utm_campaign=api&utm_content=original'])
     })
 
+    test('Source is chosen from the video src attribute when there is no source element', async () => {
+      const { dump } = await setupScrapeClasses({ format: '' })
+
+      // A webm src on the video element itself is an acceptable source
+      let htmlStr = `<video poster="//thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Gout.webm/120px--Gout.webm.jpg?utm_campaign=parser" preload="none" height="68" width="120" src="//upload.wikimedia.org/wikipedia/commons/3/3d/Gout.webm?utm_campaign=api&amp;utm_content=original"></video>`
+      let htmlDoc = domino.createDocument(htmlStr)
+      let ret = await testableRenderer.testTreatVideo(dump, {}, 'Gout', htmlDoc.querySelector('video'))
+      expect(ret.videoDependencies).toEqual(['https://upload.wikimedia.org/wikipedia/commons/3/3d/Gout.webm?utm_campaign=api&utm_content=original'])
+      expect(ret.imageDependencies).toEqual(['https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Gout.webm/120px--Gout.webm.jpg?utm_campaign=parser'])
+
+      // A non-webm one is not, and the video is then dropped
+      htmlStr = `<video poster="//thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Apollo_13.ogv/220px--Apollo_13.ogv.jpg?utm_campaign=parser" preload="none" height="165" width="220" src="//upload.wikimedia.org/wikipedia/commons/2/23/Apollo_13.ogv?utm_campaign=api&amp;utm_content=original"></video>`
+      htmlDoc = domino.createDocument(htmlStr)
+      ret = await testableRenderer.testTreatVideo(dump, {}, 'Apollo_13', htmlDoc.querySelector('video'))
+      expect(ret.videoDependencies).toHaveLength(0)
+      expect(ret.imageDependencies).toHaveLength(0)
+    })
+
+    test('Best source is chosen whatever the width the video is displayed at', async () => {
+      const { dump } = await setupScrapeClasses({ format: '' })
+
+      // Without a displayed width, the highest resolution is taken, VP9 winning ties
+      let htmlStr = `<video poster="//thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Gout.webm/300px--Gout.webm.jpg?utm_campaign=parser" preload="none" resource="./File:Gout.webm">
+        <source src="//upload.wikimedia.org/wikipedia/commons/transcoded/3/3d/Gout.webm/Gout.webm.240p.vp9.webm?utm_campaign=api" data-width="426" data-height="240">
+        <source src="//upload.wikimedia.org/wikipedia/commons/transcoded/3/3d/Gout.webm/Gout.webm.360p.webm?utm_campaign=api" data-width="640" data-height="360">
+        <source src="//upload.wikimedia.org/wikipedia/commons/transcoded/3/3d/Gout.webm/Gout.webm.360p.vp9.webm?utm_campaign=api" data-width="640" data-height="360"></video>`
+      let htmlDoc = domino.createDocument(htmlStr)
+      let ret = await testableRenderer.testTreatVideo(dump, {}, 'Gout', htmlDoc.querySelector('video'))
+      expect(ret.videoDependencies).toEqual(['https://upload.wikimedia.org/wikipedia/commons/transcoded/3/3d/Gout.webm/Gout.webm.360p.vp9.webm?utm_campaign=api'])
+
+      // When every source is smaller than the displayed width, the closest one is taken, VP9 winning ties
+      htmlStr = `<video poster="//thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Gout.webm/300px--Gout.webm.jpg?utm_campaign=parser" preload="none" height="450" width="800" resource="./File:Gout.webm">
+        <source src="//upload.wikimedia.org/wikipedia/commons/transcoded/3/3d/Gout.webm/Gout.webm.240p.vp9.webm?utm_campaign=api" data-width="426" data-height="240">
+        <source src="//upload.wikimedia.org/wikipedia/commons/transcoded/3/3d/Gout.webm/Gout.webm.360p.webm?utm_campaign=api" data-width="640" data-height="360">
+        <source src="//upload.wikimedia.org/wikipedia/commons/transcoded/3/3d/Gout.webm/Gout.webm.360p.vp9.webm?utm_campaign=api" data-width="640" data-height="360"></video>`
+      htmlDoc = domino.createDocument(htmlStr)
+      ret = await testableRenderer.testTreatVideo(dump, {}, 'Gout', htmlDoc.querySelector('video'))
+      expect(ret.videoDependencies).toEqual(['https://upload.wikimedia.org/wikipedia/commons/transcoded/3/3d/Gout.webm/Gout.webm.360p.vp9.webm?utm_campaign=api'])
+    })
+
     test('Ogg audio retrival', async () => {
       const { dump } = await setupScrapeClasses({ format: '' })
       const htmlStr = `<audio controls="" preload="none" height="32" width="200" resource="./File:William_Shakespeare_(Spoken_Article).ogg">
