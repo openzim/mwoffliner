@@ -90,6 +90,16 @@ export function getFullUrl(url: string, baseUrl: URL | string) {
   return new URL(url, baseUrl).toString()
 }
 
+/**
+ * Check that the path of a URL ends with a given suffix, ignoring its query string and fragment.
+ *
+ * Mediawiki appends tracking parameters (utm_source, utm_campaign, ...) to the media URLs it returns,
+ * so the suffix can not be looked for in the URL as-is.
+ */
+export function urlPathEndsWith(url: string, suffix: string): boolean {
+  return !!url && url.split(/[?#]/)[0].endsWith(suffix)
+}
+
 export function getSizeFromUrl(url: string) {
   let mult
   let width

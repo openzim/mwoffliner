@@ -123,6 +123,46 @@ describe('MediaTreatment', () => {
       expect(ret.imageDependencies).toHaveLength(0)
     })
 
+    test('Sources carrying tracking query parameters are kept', async () => {
+      const { dump } = await setupScrapeClasses({ format: '' })
+
+      // Mediawiki appends utm_* parameters to the media URLs it returns, which must not prevent
+      // sources from being recognized by their extension
+      let htmlStr = `<video poster="//thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Gout.webm/300px--Gout.webm.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=parser" controls="" preload="none" height="169" width="300" resource="./File:Gout.webm">
+        <source src="//upload.wikimedia.org/wikipedia/commons/3/3d/Gout.webm?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=original" type="video/webm; codecs=&quot;vp9, vorbis&quot;" data-width="1920" data-height="1080"></video>`
+      let htmlDoc = domino.createDocument(htmlStr)
+      let ret = await testableRenderer.testTreatVideo(dump, {}, 'Gout', htmlDoc.querySelector('video'))
+      // Video is kept even though its only source is the original file
+      expect(ret.videoDependencies).toEqual(['https://upload.wikimedia.org/wikipedia/commons/3/3d/Gout.webm?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original'])
+      expect(ret.imageDependencies).toEqual([
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Gout.webm/300px--Gout.webm.jpg?utm_source=en.wikipedia.org&utm_campaign=parser',
+      ])
+
+      // VP9 is still preferred over other transcodes of the same resolution
+      htmlStr = `<video poster="//thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Gout.webm/300px--Gout.webm.jpg?utm_campaign=parser" controls="" preload="none" height="169" width="300" resource="./File:Gout.webm">
+        <source src="//upload.wikimedia.org/wikipedia/commons/transcoded/3/3d/Gout.webm/Gout.webm.360p.webm?utm_campaign=api" type="video/webm; codecs=&quot;vp8, vorbis&quot;" data-width="640" data-height="360">
+        <source src="//upload.wikimedia.org/wikipedia/commons/transcoded/3/3d/Gout.webm/Gout.webm.360p.vp9.webm?utm_campaign=api" type="video/webm; codecs=&quot;vp9, opus&quot;" data-width="640" data-height="360"></video>`
+      htmlDoc = domino.createDocument(htmlStr)
+      ret = await testableRenderer.testTreatVideo(dump, {}, 'Gout', htmlDoc.querySelector('video'))
+      expect(ret.videoDependencies).toEqual(['https://upload.wikimedia.org/wikipedia/commons/transcoded/3/3d/Gout.webm/Gout.webm.360p.vp9.webm?utm_campaign=api'])
+
+      // Non-webm sources are still ignored, tracking parameters or not
+      htmlStr = `<video poster="//thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Apollo_13.ogv/220px--Apollo_13.ogv.jpg?utm_campaign=parser" preload="none" height="165" width="220" resource="./File:Apollo_13.ogv" controls="40">
+        <source src="//upload.wikimedia.org/wikipedia/commons/2/23/Apollo_13.ogv?utm_campaign=api&amp;utm_content=original" type="video/ogg; codecs=&quot;theora, vorbis&quot;" data-file-width="400" data-file-height="300"></video>`
+      htmlDoc = domino.createDocument(htmlStr)
+      ret = await testableRenderer.testTreatVideo(dump, {}, 'Apollo_13', htmlDoc.querySelector('video'))
+      expect(ret.videoDependencies).toHaveLength(0)
+      expect(ret.imageDependencies).toHaveLength(0)
+
+      // Audio sources are recognized by their extension too, without relying on their type attribute
+      htmlStr = `<audio controls="" preload="none" height="32" width="200" resource="./File:Spoken.ogg">
+        <source src="//upload.wikimedia.org/wikipedia/commons/transcoded/a/a1/Spoken.ogg/Spoken.ogg.mp3?utm_campaign=api" data-title="MP3" data-shorttitle="MP3">
+        <source src="//upload.wikimedia.org/wikipedia/commons/a/a1/Spoken.ogg?utm_campaign=api&amp;utm_content=original" data-title="Original Ogg file" data-shorttitle="Ogg source"></audio>`
+      htmlDoc = domino.createDocument(htmlStr)
+      ret = await testableRenderer.testTreatVideo(dump, {}, 'Spoken', htmlDoc.querySelector('audio'))
+      expect(ret.videoDependencies).toEqual(['https://upload.wikimedia.org/wikipedia/commons/a/a1/Spoken.ogg?utm_campaign=api&utm_content=original'])
+    })
+
     test('Ogg audio retrival', async () => {
       const { dump } = await setupScrapeClasses({ format: '' })
       const htmlStr = `<audio controls="" preload="none" height="32" width="200" resource="./File:William_Shakespeare_(Spoken_Article).ogg">
