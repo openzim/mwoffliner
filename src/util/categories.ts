@@ -80,11 +80,11 @@ export function buildCategoryMemberList(
       const filelink = doc.createElement('a')
       filelink.target = '_parent'
       filelink.classList.add('mw-file-description')
-      filelink.setAttribute('href', MediaWiki.webUrl.pathname + encodeURIComponent(categoryMember.title.replace(/ /g, '_')))
+      filelink.setAttribute('href', MediaWiki.getPageHref(categoryMember.title))
       const file = doc.createElement('img')
       file.classList.add('mw-file-description')
       // Special:Filepath work-around for file redirects
-      file.setAttribute('src', MediaWiki.webUrl.pathname + encodeURIComponent(`Special:Filepath/${encodeURIComponent(pageName)}?width=120`))
+      file.setAttribute('src', MediaWiki.getPageHref(`Special:Filepath/${pageName}`, { width: '120' }))
       file.setAttribute('style', 'width: auto; height: auto; max-width: 120px; max-height: 120px;')
       file.setAttribute('width', '120')
       file.setAttribute('height', '120')
@@ -99,7 +99,7 @@ export function buildCategoryMemberList(
       const link = doc.createElement('a')
       link.target = '_parent'
       link.classList.add('galleryfilename', 'galleryfilename-truncate')
-      link.setAttribute('href', MediaWiki.webUrl.pathname + encodeURIComponent(categoryMember.title.replace(/ /g, '_')))
+      link.setAttribute('href', MediaWiki.getPageHref(categoryMember.title))
       link.setAttribute('title', categoryMember.title)
       link.textContent = pageName
       text.appendChild(link)
@@ -109,7 +109,7 @@ export function buildCategoryMemberList(
       const member = doc.createElement('li')
       const link = doc.createElement('a')
       link.target = '_parent'
-      link.setAttribute('href', MediaWiki.webUrl.pathname + encodeURIComponent(categoryMember.title.replace(/ /g, '_')))
+      link.setAttribute('href', MediaWiki.getPageHref(categoryMember.title))
       link.setAttribute('title', categoryMember.title)
       link.textContent = type === 'subcats' ? categoryMember.title.split(':').slice(1).join(':') : categoryMember.title
       member.appendChild(link)

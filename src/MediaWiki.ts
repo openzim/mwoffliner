@@ -91,6 +91,17 @@ export interface SiteInfoSkin {
   unusable?: boolean
 }
 
+/**
+ * Article path is supported when it is either a path prefix (e.g. "/wiki/$1") or a query parameter
+ * (e.g. "/index.php?title=$1"), with "$1" appearing only once, at the end
+ */
+function isArticlePathSupported(articlepath: string): boolean {
+  if (articlepath.split('$1').length !== 2 || !articlepath.endsWith('$1')) {
+    return false
+  }
+  return !articlepath.includes('?') || /[?&][^?&=]+=\$1$/.test(articlepath)
+}
+
 class MediaWiki {
   private static instance: MediaWiki
 
@@ -169,6 +180,40 @@ class MediaWiki {
     if (value) {
       this.#indexPhpPath = value
     }
+  }
+
+  /**
+   * Name of the query parameter holding the page title when the wiki article path
+   * uses query parameters (e.g. `title` for `/index.php?title=$1`), null otherwise
+   */
+  get articlePathTitleParam(): string | null {
+    if (!this.webUrl?.search) {
+      return null
+    }
+    return Array.from(this.webUrl.searchParams.keys()).pop() ?? null
+  }
+
+  /**
+   * Server-relative URL of a page on the online wiki, honoring the wiki article path, with optional
+   * extra query parameters, e.g. `/wiki/Blue_whale?width=120` or `/index.php?title=Blue_whale&width=120`
+   */
+  public getPageHref(title: string, query: Record<string, string> = {}): string {
+    const href = this.webUrl.pathname + this.webUrl.search + encodeURIComponent(title.replace(/ /g, '_'))
+    const queryString = new URLSearchParams(query).toString()
+    if (!queryString) {
+      return href
+    }
+    return href + (this.articlePathTitleParam ? '&' : '?') + queryString
+  }
+
+  /**
+   * Absolute URL of a given revision of a page on the online wiki
+   */
+  public getPageRevisionUrl(title: string, revisionId: number): string {
+    const url = new URL(this.#indexPhpPath, this.webUrl)
+    url.searchParams.set('title', title.replace(/ /g, '_'))
+    url.searchParams.set('oldid', String(revisionId))
+    return url.href
   }
 
   set base(value: string) {
@@ -398,13 +443,21 @@ class MediaWiki {
           return params.get('title')
         }
 
+        // Link using an article path with query parameters, like "/view.php?page=Blue_whale" for "/view.php?page=$1"
+        const titleParam = this.articlePathTitleParam
+        if (titleParam && pathname === this.webUrl.pathname) {
+          const queryString = href.split('#')[0].split('?')[1]
+          const params = new URLSearchParams(queryString)
+          return params.get(titleParam)
+        }
+
         // Local relative URL
         if (href.indexOf('./') === 0) {
           return util.decodeURIComponent(pathname.substr(1))
         }
 
         // Absolute path
-        if (pathname.startsWith(this.webUrl.pathname)) {
+        if (!titleParam && pathname.startsWith(this.webUrl.pathname)) {
           return util.decodeURIComponent(pathname.substr(this.webUrl.pathname.length))
         }
 
@@ -513,7 +566,7 @@ class MediaWiki {
 
     // Use CLI parameter and set MediaWiki config
     const articlepath = generalEntries.articlepath
-    if (articlepath.includes('?') || !articlepath.endsWith('$1')) {
+    if (!isArticlePathSupported(articlepath)) {
       throw new Error(`Article path [${articlepath}] is not supported`)
     }
     this.wikiPath = articlepath.replace('$1', '')

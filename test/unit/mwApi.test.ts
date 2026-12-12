@@ -160,6 +160,75 @@ describe('mwApi', () => {
       // Empty input should return null
       expect(emptyInput).toBeNull()
     })
+
+    describe('with an article path using query parameters', () => {
+      beforeEach(() => {
+        // e.g. articlepath "/view.php?page=$1", distinct from "/w/index.php" script on purpose
+        MediaWiki.wikiPath = '/view.php?page='
+      })
+      afterEach(() => {
+        MediaWiki.wikiPath = '/wiki/'
+      })
+
+      test('relative URL', () => {
+        expect(MediaWiki.extractPageTitleFromHref('/view.php?page=Blue_whale')).toBe('Blue whale')
+      })
+
+      test('relative URL with anchor', () => {
+        expect(MediaWiki.extractPageTitleFromHref('/view.php?page=Blue_whale#Anatomy')).toBe('Blue whale')
+      })
+
+      test('relative URL with other query parameters', () => {
+        expect(MediaWiki.extractPageTitleFromHref('/view.php?action=edit&page=Blue_whale&redlink=1')).toBe('Blue whale')
+      })
+
+      test('encoded URL', () => {
+        expect(MediaWiki.extractPageTitleFromHref('/view.php?page=Category%3ARadio_Rom%C3%A2nia_(Station)')).toBe('Category:Radio România (Station)')
+      })
+
+      test('full URL', () => {
+        expect(MediaWiki.extractPageTitleFromHref('https://en.wikipedia.org/view.php?page=Blue_whale')).toBe('Blue whale')
+      })
+
+      test('no title parameter', () => {
+        expect(MediaWiki.extractPageTitleFromHref('/view.php?action=history')).toBeNull()
+      })
+
+      test('index.php links still work', () => {
+        expect(MediaWiki.extractPageTitleFromHref('/w/index.php?title=Blue_whale1')).toBe('Blue whale1')
+      })
+    })
+  })
+
+  describe('building page URLs', () => {
+    afterEach(() => {
+      MediaWiki.wikiPath = '/wiki/'
+    })
+
+    test('page href with article path prefix', () => {
+      expect(MediaWiki.articlePathTitleParam).toBeNull()
+      expect(MediaWiki.getPageHref('Category:Blue whale (Animal)')).toBe('/wiki/Category%3ABlue_whale_(Animal)')
+    })
+
+    test('page href with article path using query parameters', () => {
+      MediaWiki.wikiPath = '/index.php?title='
+      expect(MediaWiki.articlePathTitleParam).toBe('title')
+      expect(MediaWiki.getPageHref('Category:Blue whale (Animal)')).toBe('/index.php?title=Category%3ABlue_whale_(Animal)')
+      expect(MediaWiki.extractPageTitleFromHref(MediaWiki.getPageHref('Category:Blue whale (Animal)'))).toBe('Category:Blue whale (Animal)')
+    })
+
+    test('page href with extra query parameters', () => {
+      expect(MediaWiki.getPageHref('Special:Filepath/Blue whale?.jpg', { width: '120' })).toBe('/wiki/Special%3AFilepath%2FBlue_whale%3F.jpg?width=120')
+      MediaWiki.wikiPath = '/index.php?title='
+      expect(MediaWiki.getPageHref('Special:Filepath/Blue whale?.jpg', { width: '120' })).toBe('/index.php?title=Special%3AFilepath%2FBlue_whale%3F.jpg&width=120')
+    })
+
+    test('page revision URL does not depend on article path', () => {
+      const expected = 'https://en.wikipedia.org/w/index.php?title=Blue_whale&oldid=42'
+      expect(MediaWiki.getPageRevisionUrl('Blue whale', 42)).toBe(expected)
+      MediaWiki.wikiPath = '/index.php?title='
+      expect(MediaWiki.getPageRevisionUrl('Blue whale', 42)).toBe(expected)
+    })
   })
 })
 
