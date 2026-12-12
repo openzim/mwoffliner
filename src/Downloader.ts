@@ -2,7 +2,6 @@ import * as backoff from 'backoff'
 import { config } from './config.js'
 import { filterRedirects, DB_ERROR, WEAK_ETAG_REGEX, stripHttpFromUrl, isBitmapImageMimeType, isWebpCandidateImageMimeType, makeZimPath } from './util/index.js'
 import { Readable } from 'stream'
-import type { BackoffStrategy } from 'backoff'
 import axios, { AxiosError, AxiosRequestConfig, AxiosResponse } from 'axios'
 import sharp, { Sharp } from 'sharp'
 import apng from 'sharp-apng'
@@ -44,7 +43,6 @@ interface DownloaderOpts {
 }
 
 interface BackoffOptions {
-  strategy: BackoffStrategy
   failAfter: number
   retryIf: (error?: any) => boolean
   backoffHandler: (number: number, delay: number, error?: any) => void
@@ -214,7 +212,6 @@ class Downloader {
       // retry up to 10 times, with a minimum of 1sec, maximum of 1min
       // this means we retry for up to about 6 mins, which is supposed
       // to be sufficient for backend to recover from transient errors
-      strategy: new backoff.ExponentialStrategy({ initialDelay: 1000, maxDelay: 60000 }),
       failAfter: 10,
       retryIf: (err: any) => {
         const requestedUrl = err.urlCalled || err.config?.url || 'unknown'
@@ -994,9 +991,8 @@ class Downloader {
     displayWidth: number | undefined,
     callback: (...args: any[]) => void | Promise<void>,
   ): void {
-    this.backoffOptions.strategy.reset() // reset delay to initial one at each call
     const call = backoff.call(handler, url, kind, displayWidth, callback)
-    call.setStrategy(this.backoffOptions.strategy)
+    call.setStrategy(new backoff.ExponentialStrategy({ initialDelay: 1000, maxDelay: 60000 }))
     call.retryIf(this.backoffOptions.retryIf)
     call.failAfter(this.backoffOptions.failAfter)
     call.on('backoff', this.backoffOptions.backoffHandler)
