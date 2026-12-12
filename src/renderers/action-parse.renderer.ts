@@ -225,7 +225,9 @@ export class ActionParseRenderer extends Renderer {
     const { data, pageTitle, pageDetail, moduleDependencies, categoryMembers, categoriesHtml, bodyCssClass, htmlCssClass, dump } = renderOpts
     let { displayTitle, subtitle: pageSubtitle } = renderOpts
 
-    if (!data) {
+    // An empty string is valid content: MediaWiki returns one for a page without content, e.g.
+    // an empty page. Render it as an empty page instead of failing the whole dump.
+    if (data == null) {
       throw new Error('Cannot render missing data into a page')
     }
 
