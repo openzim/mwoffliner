@@ -19,7 +19,14 @@ export function trimPageTitlesBatch(pageTitles: PageTitle[]): PageTitle[] {
 }
 
 function extractVariantTitles(page: PageInfo & QueryRet): PageTitle[] {
-  return [...new Set(Object.values(page.varianttitles ?? {}) as PageTitle[])].filter((title) => title !== page.title)
+  const rawVariantTitles = Object.values(page.varianttitles ?? {}) as PageTitle[]
+  const titles = new Set<PageTitle>(rawVariantTitles)
+  if (page.ns) {
+    const canonicalNamespace = page.title.split(':', 1)[0]
+    rawVariantTitles.map((title) => title.replace(/^[^:]+:/, canonicalNamespace + ':') as PageTitle).forEach((title) => titles.add(title))
+  }
+  titles.delete(page.title)
+  return [...titles]
 }
 
 function mergeRedirects(existing: KVS<PageRedirect>, incoming: KVS<PageRedirect>): KVS<PageRedirect> {

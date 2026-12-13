@@ -15,6 +15,7 @@ interface Parameters {
   pageListToIgnore?: string
   redis?: string
   format?: string | string[]
+  langVariant?: string | string[]
   noLocalParserFallback?: boolean
   forceRender?: string
   mwActionApiPath?: string
