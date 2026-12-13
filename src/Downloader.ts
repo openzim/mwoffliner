@@ -445,7 +445,8 @@ class Downloader {
           : {}),
         rawcontinue: 'true',
         generator: 'allpages',
-        gapfilterredir: 'nonredirects',
+        // Record the variant titles of redirects at the same time
+        gapfilterredir: MediaWiki.validLangVars.length ? 'all' : 'nonredirects',
         gaplimit: 'max',
         gapnamespace: String(namespace),
         gapcontinue: requestGapcontinue,
@@ -489,6 +490,51 @@ class Downloader {
       pages: Object.values(allPages),
       gapContinue: queryContinuation?.allpages?.gapcontinue || null,
     }
+  }
+
+  public async getRedirectVariantsByTitle(redirectTitles: PageTitle[]): Promise<QueryMwRet> {
+    let continuation: ContinueOpts
+    let allPages: { [key: string]: PageInfo & QueryRet } = {}
+    const visitedUrls = new Set<string>()
+
+    while (true) {
+      const queryOpts: KVS<any> = {
+        titles: redirectTitles.join('|'),
+        action: 'query',
+        format: 'json',
+        prop: 'info',
+        inprop: 'varianttitles',
+        redirects: false,
+        formatversion: '2',
+        maxlag: config.defaults.maxlag,
+        ...continuation,
+      }
+
+      const reqUrl = this.apiUrlDirector.buildQueryURL(queryOpts)
+      if (visitedUrls.has(reqUrl)) {
+        throw new Error(`Detected continuation cycle while fetching redirect variants by titles. ` + `visitedUrls=[\n${[...visitedUrls].join('\n')}\n]`)
+      }
+      visitedUrls.add(reqUrl)
+
+      const resp = await this.getJSON<MwApiResponse>(reqUrl)
+      Downloader.handleMWWarningsAndErrors(resp)
+      const pages = Object.values(resp.query?.pages || {})
+
+      allPages = deepmerge(
+        allPages,
+        pages.reduce((acc, page) => {
+          acc[page.title] = page
+          return acc
+        }, {}),
+      )
+
+      continuation = resp.continue
+      if (!continuation) {
+        break
+      }
+    }
+
+    return Object.values(allPages)
   }
 
   public async getLogEvents(letype: string, pageTitle: PageTitle): Promise<any> {
@@ -720,8 +766,9 @@ class Downloader {
     return {
       ...MediaWiki.queryOpts,
       prop: MediaWiki.queryOpts.prop.concat(prop),
-      formatversion: '2',
+      inprop: MediaWiki.validLangVars.length ? 'varianttitles' : undefined,
       redirects: followRedirects ? true : undefined,
+      converttitles: followRedirects && MediaWiki.validLangVars.length ? true : undefined,
     }
   }
 
