@@ -969,15 +969,25 @@ class Downloader {
     let continueStr = ''
     while (true) {
       const { query, continue: cont } = await this.getJSON<any>(apiUrlDirector.buildCategoryMembersURL(pageTitle, continueStr))
-      const items: Array<CategoryMember> = query.categorymembers.filter((a: CategoryMember) => {
-        const sortkey = a.sortkeyprefix + ((a.ns && a.title.split(':').slice(1).join(':')) || a.title)
-        a.sortkeyprefix = [...sortkey][0]
-        return a && a.title
-      })
+      const items: Array<CategoryMember> = (query.categorymembers as Array<CategoryMember>)
+        .filter((a) => a && a.title)
+        .map((a) => {
+          const sortkey = a.sortkeyprefix + ((a.ns && a.title.split(':').slice(1).join(':')) || a.title)
+          return { title: a.title, type: a.type, sortkeyprefix: [...sortkey][0] } as CategoryMember
+        })
       const pagesInZim = MediaWiki.getCategories ? await RedisStore.pagesStore.existsMany(items.map((a) => a.title)) : null
-      categoryMembers.subcats.push(...items.filter((a) => a.type === 'subcat' && (pagesInZim ? pagesInZim[a.title] : true)))
-      categoryMembers.pages.push(...items.filter((a) => a.type === 'page' && (pagesInZim ? pagesInZim[a.title] : true)))
-      categoryMembers.files.push(...items.filter((a) => a.type === 'file' && (pagesInZim ? pagesInZim[a.title] : true)))
+      for (const item of items) {
+        if (pagesInZim && !pagesInZim[item.title]) {
+          continue
+        }
+        if (item.type === 'subcat') {
+          categoryMembers.subcats.push(item)
+        } else if (item.type === 'page') {
+          categoryMembers.pages.push(item)
+        } else if (item.type === 'file') {
+          categoryMembers.files.push(item)
+        }
+      }
 
       if (cont && cont.cmcontinue) {
         continueStr = cont.cmcontinue
