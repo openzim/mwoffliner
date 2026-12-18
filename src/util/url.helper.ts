@@ -4,7 +4,7 @@ class URLHelper {
   public serializeUrl(url: string): string {
     const urlObj = new URL(url)
     const path = urlObj.pathname + urlObj.search + urlObj.hash
-    const cacheablePart = url.replace(path, '')
+    const cacheablePart = url.endsWith(path) ? url.slice(0, -path.length) : urlObj.origin
     const cacheEntry = Object.entries(this.urlPartCache).find(([, value]) => value === cacheablePart)
     let cacheKey
     if (!cacheEntry) {
