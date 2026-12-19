@@ -1,4 +1,7 @@
-import { sanitize_all } from '../../src/sanitize-argument.js'
+import fs from 'fs'
+import os from 'os'
+import path from 'path'
+import { check_customZimFavicon, sanitize_all } from '../../src/sanitize-argument.js'
 
 describe('Sanitize parameters', () => {
   const baseValidParams = {
@@ -159,5 +162,21 @@ describe('Speed validation', () => {
 
   test('rejects non-numeric speed', async () => {
     await expect(sanitize_all({ ...baseValidParams, speed: 'abc' })).rejects.toThrow(/positive number/)
+  })
+})
+
+describe('Custom ZIM favicon check', () => {
+  test('reads a local favicon whose path contains "http"', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mwoffliner-'))
+    const faviconDir = path.join(dir, 'httpdocs')
+    fs.mkdirSync(faviconDir)
+    const faviconPath = path.join(faviconDir, 'favicon.png')
+    fs.writeFileSync(faviconPath, '')
+
+    try {
+      await expect(check_customZimFavicon(faviconPath)).resolves.toBeUndefined()
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true })
+    }
   })
 })
