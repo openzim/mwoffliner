@@ -707,7 +707,7 @@ async function execute(argv: any) {
   async function getIllustrationMetadata(): Promise<Buffer> {
     const resizeOptions: ResizeOptions = { fit: sharp.fit.contain, withoutEnlargement: true, background: { r: 1, g: 1, b: 1, alpha: 0 } }
     if (customZimFavicon) {
-      const faviconIsRemote = customZimFavicon.includes('http')
+      const faviconIsRemote = /^https?:\/\//i.test(customZimFavicon)
       let content
       if (faviconIsRemote) {
         logger.info(`Downloading remote ZIM favicon from [${customZimFavicon}]`)

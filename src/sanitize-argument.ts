@@ -288,7 +288,7 @@ export async function check_redis() {
 }
 
 export async function check_customZimFavicon(customZimFavicon: any) {
-  const faviconIsRemote = customZimFavicon.includes('http')
+  const faviconIsRemote = /^https?:\/\//i.test(customZimFavicon)
   if (faviconIsRemote) {
     // make a download to check custom favicon link is valid
     await Downloader.get(customZimFavicon).catch(() => {
