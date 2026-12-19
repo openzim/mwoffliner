@@ -53,6 +53,23 @@ describe('Sanitize parameters', () => {
   })
 })
 
+describe('description length', () => {
+  const params = { mwUrl: 'https://en.wikipedia.org', adminEmail: 'test@test.test' }
+
+  test('counts graphemes, not UTF-16 code units', async () => {
+    const customZimDescription = 'विकी मेड मेडिकल इनसाइक्लोपीडिया हिंदी में'.repeat(2) // 48 graphemes, 82 code units
+    await expect(sanitize_all({ ...params, customZimDescription })).resolves.toBeUndefined()
+  })
+
+  test.each([
+    ['customZimDescription', 80],
+    ['customZimLongDescription', 4000],
+  ])('limits %s to %i graphemes', async (key, length) => {
+    await expect(sanitize_all({ ...params, [key]: 'में'.repeat(length) })).resolves.toBeUndefined()
+    await expect(sanitize_all({ ...params, [key]: 'में'.repeat(length + 1) })).rejects.toThrow(`${key} must not be longer than ${length} characters.`)
+  })
+})
+
 describe('required variable check', () => {
   test('rejects empty mwUrl', async () => {
     await expect(sanitize_all({ mwUrl: '', adminEmail: 'test@example.com' })).rejects.toThrow(/mwurl/i)
