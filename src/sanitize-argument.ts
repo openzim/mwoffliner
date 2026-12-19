@@ -1,3 +1,4 @@
+import { byGrapheme } from 'split-by-grapheme'
 import S3 from './S3.js'
 import RedisStore from './RedisStore.js'
 import { fileURLToPath, URL } from 'url'
@@ -153,8 +154,9 @@ export function sanitizeApiPathParam(apiPathParam: string) {
 }
 
 export function sanitizeStringMaxLength(text: string, key: string, length: number) {
-  if (text && text.length > length) {
-    throw new Error(`${key} should be less than ${length} characters.`)
+  // Count graphemes, like validateMetadata does
+  if (text && text.split(byGrapheme).length > length) {
+    throw new Error(`${key} must not be longer than ${length} characters.`)
   }
 }
 
