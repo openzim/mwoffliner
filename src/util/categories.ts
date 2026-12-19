@@ -2,7 +2,7 @@ import MediaWiki from '../MediaWiki.js'
 import { Dump } from '../Dump.js'
 import { config } from '../config.js'
 import { rewriteUrlsOfDoc } from './rewriteUrls.js'
-import { getRelativeFilePath } from './misc.js'
+import { encodePageTitleForZimHtmlUrl, getRelativeFilePath } from './misc.js'
 
 export function buildCategoryMemberList(
   type: 'subcats' | 'pages' | 'files',
@@ -199,7 +199,9 @@ function buildPaginationDiv(doc: Document, page: number, isLastPage: boolean, pa
   spanNoJS.textContent = dump.t('categoryNoPagination')
   section.appendChild(spanNoJS)
 
-  const partialUrl = getRelativeFilePath(pathPath as ZimPath, `${config.output.dirs.categories_partials}${pathPath}_${type}`)
+  // The URL is used in a JS string delimited by apostrophes, which encodeURIComponent does not escape
+  const partialPath = encodePageTitleForZimHtmlUrl(`${config.output.dirs.categories_partials}${pathPath}_${type}` as PageTitle).replace(/'/g, '%27')
+  const partialUrl = getRelativeFilePath(pathPath as ZimPath, partialPath)
 
   const spanWithJS = doc.createElement('span')
   spanWithJS.classList.add('mwo-js')
