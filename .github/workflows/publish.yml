@@ -30,17 +30,16 @@ jobs:
 
       - run: npm publish
 
-      - name: Build and push Docker image
-        uses: openzim/docker-publish-action@v10
-        with:
-          image-name: openzim/mwoffliner
-          tag-pattern: /^v([0-9.]+)$/
-          latest-on-tag: true
-          restrict-to: openzim/mwoffliner
-          registries: ghcr.io
-          credentials: |
-            GHCRIO_USERNAME=${{ secrets.GHCR_USERNAME }}
-            GHCRIO_TOKEN=${{ secrets.GHCR_TOKEN }}
-          repo_description: auto
-          repo_overview: auto
-          platforms: linux/amd64 linux/arm64
+  docker-publish:
+    name: Build and push Docker image
+    if: github.repository == 'openzim/mwoffliner'
+    needs: build
+    uses: openzim/overview/.github/workflows/docker-publish.yaml@v1
+    with:
+      image-name: openzim/mwoffliner
+      platforms: linux/amd64 linux/arm64
+      tag-pattern: /^v([0-9.]+)$/
+      latest-on-tag: true
+    secrets:
+      ghcr_username: ${{ secrets.GHCR_USERNAME }}
+      ghcr_token: ${{ secrets.GHCR_TOKEN }}

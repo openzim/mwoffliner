@@ -1,11 +1,14 @@
 Unreleased
-* NEW: Add `--customZimCreator` CLI option to customize ZIM Creator metadata and domain fallback (@sundeep8967 #2949)
+* NEW: Add `--customZimCreator` CLI option to customize ZIM Creator metadata and domain fallback (@sundeep8967 #2949, @benoit74 #3029)
 * NEW: Add support for Minerva skin (@Markus-Rost #2343)
 * CHANGED: Lay out the thumbnails welcome page in justified rows covering the whole area, instead of Masonry (@jsabutis #2694)
 * FIX: Fix race condition where generated index main page could be missing from ZIM header (@benoit74 #2951)
 * FIX: Fix parsing of jsConfigVars with whitespace before colon (@Sriram-Nambiar #2922)
 * FIX: Do not cut a character outside the BMP (e.g. an emoji) in half when truncating title words (@Sarthak-Shreshtha01 #2958)
 * FIX: Prevent files from being silently dropped when retried after host is marked complete (@Sriram-Nambiar #2956)
+* FIX: Do not let downloaded pages pile up in memory while waiting to be stored, causing out-of-memory on big ZIMs (@benoit74 #3032)
+* CHANGED: Size V8 heap and stack from the memory and stack budgets of the process, with new `--maxMemoryPercent` and `--maxStackPercent` options, instead of hardcoded values (@benoit74 #3032)
+* FIX: Do not drop audio/video whose source URL carries tracking query parameters (@benoit74 #3037)
 
 2.1.1
 * CHANGED: Use node-libzim 4.7.0 (libzim 9.8.2-1) (@benoit74 #2935)

@@ -26,14 +26,18 @@ await testAllRenders('bm-wikipedia', parameters, async (outFiles) => {
 
     for (const dump of outFiles) {
       if (dump.nopic) {
-        // nopic has enough files (this is just an estimate and can change
-        // with time, as new Mediwiki versions are released).
-        expect(dump.status.files.success).toBeGreaterThanOrEqual(110)
-        expect(dump.status.files.success).toBeLessThan(130)
+        // Numbers below are just an estimate and can change with time, as the wiki changes and as new
+        // Mediawiki versions are released. Lower bounds sit just below what this wiki currently needs,
+        // so that content going missing is caught, while upper bounds leave room for it to grow.
+        // Measured on 2026-12-11: 120 to 124 files over two runs (a handful of them consistently fail
+        // to download, e.g. 9px SVG thumbnails and Kartographer cursors), 266 redirects, 1276 pages.
+        // nopic has enough files
+        expect(dump.status.files.success).toBeGreaterThanOrEqual(115)
+        expect(dump.status.files.success).toBeLessThan(145)
         // nopic has enough redirects
-        expect(dump.status.redirects.written).toBeGreaterThan(170)
+        expect(dump.status.redirects.written).toBeGreaterThan(255)
         // nopic has enough pages
-        expect(dump.status.pages.success).toBeGreaterThan(700)
+        expect(dump.status.pages.success).toBeGreaterThan(1250)
       }
     }
   })

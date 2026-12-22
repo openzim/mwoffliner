@@ -40,12 +40,12 @@ async function getAllPagesToKeep(dump: Dump, pagesRenderer: Renderer) {
 
           const doc = domino.createDocument(htmlContent)
           if (!isPageZimMain && !(await dump.customProcessor.shouldKeepPage(pageTitle, doc))) {
-            RedisStore.pagesStore.delete(pageTitle)
+            await RedisStore.pagesStore.delete(pageTitle)
           }
         }
       } catch (err) {
         logger.warn(`Error downloading page [${pageTitle}], skipping`, err)
-        RedisStore.pagesStore.delete(pageTitle)
+        await RedisStore.pagesStore.delete(pageTitle)
       }
     }
   })
@@ -185,14 +185,26 @@ export async function savePages(zimCreator: Creator, dump: Dump) {
             cssModuleDependencies.add(dep)
           }
 
-          savePageFiles(mediaDependencies, imageDependencies, videoDependencies, subtitles)
+          // Nota: both savePageFiles and savePage must be awaited, so that the worker does not fetch the
+          // next page before current one has been handed over to the ZIM creator / the files store. Not
+          // awaiting them means there is no backpressure at all between page download (paced only by
+          // network latency) and page storage, and every page the storage side is late on stays in memory
+          // (as a JS string and as a copy inside the libzim item) until it is finally written, leading to
+          // unbounded memory usage on big ZIMs. See #3032.
+          const savePageFilesError = await savePageFiles(mediaDependencies, imageDependencies, videoDependencies, subtitles)
+          if (savePageFilesError) {
+            logger.warn(`Failed to store files of page [${pageDetail.title}]`, savePageFilesError)
+          }
 
           for (const { pageTitle, htmlContent, zimPath, zimTitle } of items) {
             if (!htmlContent) {
               logger.warn(`No HTML content returned for page [${pageTitle}] path [${zimPath}], skipping`)
               continue
             }
-            savePage(zimCreator, htmlContent, zimPath, zimTitle)
+            const savePageError = await savePage(zimCreator, htmlContent, zimPath, zimTitle)
+            if (savePageError) {
+              logger.warn(`Failed to add page [${pageTitle}] at path [${zimPath}] to the ZIM, skipping`, savePageError)
+            }
           }
 
           dump.status.pages.success += 1

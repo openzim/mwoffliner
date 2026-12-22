@@ -42,7 +42,7 @@ await testAllRenders('ci-reference', parameters, async (outFiles) => {
           '_assets_/0c70a452f799bfe840676ee341124611/Checker-16x16.png',
           '_assets_/0c70a452f799bfe840676ee341124611/Icon_pdf_file.png',
           '_assets_/0c70a452f799bfe840676ee341124611/Kiwix_-_WikiArabia_Cairo_2017.pdf',
-          '_assets_/0c70a452f799bfe840676ee341124611/Kiwix_Hackathon_2017_Florence_WikiFundi.webm.240p.vp9.webm',
+          '_assets_/0c70a452f799bfe840676ee341124611/Kiwix_Hackathon_2017_Florence_WikiFundi.webm',
           '_assets_/d1f33b1cb42dc60ec0e42c6954875701/Kiwix_Hackathon_2017_Florence_WikiFundi.webm.jpg',
           '_assets_/d1f33b1cb42dc60ec0e42c6954875701/Kiwix_icon.svg.png',
           '_assets_/0c70a452f799bfe840676ee341124611/Local_Forecast_-_Elevator_(ISRC_USUAN1300012).mp3.ogg',
@@ -85,7 +85,7 @@ await testAllRenders('multimedia-content', { ...parameters, format: ['nopic', 'n
               '_assets_/0c70a452f799bfe840676ee341124611/Checker-16x16.png',
               '_assets_/0c70a452f799bfe840676ee341124611/Icon_pdf_file.png',
               '_assets_/0c70a452f799bfe840676ee341124611/Kiwix_-_WikiArabia_Cairo_2017.pdf',
-              // '_assets_/0c70a452f799bfe840676ee341124611/Kiwix_Hackathon_2017_Florence_WikiFundi.webm.120p.vp9.webm', // these files were omitted by nopic parameter
+              // '_assets_/0c70a452f799bfe840676ee341124611/Kiwix_Hackathon_2017_Florence_WikiFundi.webm', // these files were omitted by nopic parameter
               // '_assets_/d1f33b1cb42dc60ec0e42c6954875701/Kiwix_Hackathon_2017_Florence_WikiFundi.webm.jpg',
               // '_assets_/d1f33b1cb42dc60ec0e42c6954875701/Kiwix_icon.svg.png',
               // '_assets_/0c70a452f799bfe840676ee341124611/Local_Forecast_-_Elevator_(ISRC_USUAN1300012).mp3.ogg',
@@ -100,7 +100,7 @@ await testAllRenders('multimedia-content', { ...parameters, format: ['nopic', 'n
               '_assets_/0c70a452f799bfe840676ee341124611/Checker-16x16.png',
               '_assets_/0c70a452f799bfe840676ee341124611/Icon_pdf_file.png',
               '_assets_/0c70a452f799bfe840676ee341124611/Kiwix_-_WikiArabia_Cairo_2017.pdf',
-              // '_assets_/0c70a452f799bfe840676ee341124611/Kiwix_Hackathon_2017_Florence_WikiFundi.webm.120p.vp9.webm', // these files were omitted by novid parameter
+              // '_assets_/0c70a452f799bfe840676ee341124611/Kiwix_Hackathon_2017_Florence_WikiFundi.webm', // these files were omitted by novid parameter
               // '_assets_/d1f33b1cb42dc60ec0e42c6954875701/Kiwix_Hackathon_2017_Florence_WikiFundi.webm.jpg',
               '_assets_/d1f33b1cb42dc60ec0e42c6954875701/Kiwix_icon.svg.png',
               // '_assets_/0c70a452f799bfe840676ee341124611/Local_Forecast_-_Elevator_(ISRC_USUAN1300012).mp3.ogg',
@@ -115,7 +115,7 @@ await testAllRenders('multimedia-content', { ...parameters, format: ['nopic', 'n
               '_assets_/0c70a452f799bfe840676ee341124611/Checker-16x16.png',
               '_assets_/0c70a452f799bfe840676ee341124611/Icon_pdf_file.png',
               // '_assets_/0c70a452f799bfe840676ee341124611/Kiwix_-_WikiArabia_Cairo_2017.pdf',  // this file was omitted by nopdf parameter
-              '_assets_/0c70a452f799bfe840676ee341124611/Kiwix_Hackathon_2017_Florence_WikiFundi.webm.240p.vp9.webm',
+              '_assets_/0c70a452f799bfe840676ee341124611/Kiwix_Hackathon_2017_Florence_WikiFundi.webm',
               '_assets_/d1f33b1cb42dc60ec0e42c6954875701/Kiwix_Hackathon_2017_Florence_WikiFundi.webm.jpg',
               '_assets_/d1f33b1cb42dc60ec0e42c6954875701/Kiwix_icon.svg.png',
               '_assets_/0c70a452f799bfe840676ee341124611/Local_Forecast_-_Elevator_(ISRC_USUAN1300012).mp3.ogg',

@@ -8,22 +8,13 @@ on:
 jobs:
   build-and-push:
     name: Deploy Docker Dev Image
-    runs-on: ubuntu-26.04
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-
-      - name: Build and push Docker Dev Image
-        uses: openzim/docker-publish-action@v10
-        with:
-          image-name: openzim/mwoffliner
-          on-master: dev
-          latest-on-tag: false
-          restrict-to: openzim/mwoffliner
-          registries: ghcr.io
-          credentials: |
-            GHCRIO_USERNAME=${{ secrets.GHCR_USERNAME }}
-            GHCRIO_TOKEN=${{ secrets.GHCR_TOKEN }}
-          repo_description: auto
-          repo_overview: auto
-          platforms: linux/amd64 linux/arm64
+    if: github.repository == 'openzim/mwoffliner'
+    uses: openzim/overview/.github/workflows/docker-publish.yaml@v1
+    with:
+      image-name: openzim/mwoffliner
+      platforms: linux/amd64 linux/arm64
+      on-main: dev
+      latest-on-tag: false
+    secrets:
+      ghcr_username: ${{ secrets.GHCR_USERNAME }}
+      ghcr_token: ${{ secrets.GHCR_TOKEN }}
