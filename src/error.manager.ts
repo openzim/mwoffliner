@@ -242,7 +242,7 @@ const matchingRules: MatchingRule[] = [
     isHardFailure: true,
   },
   {
-    name: 'ActionParse API - Emtpy HTML 500 error',
+    name: 'ActionParse API - Empty HTML 500 error',
     errorCodes: null,
     urlContains: ['api.php?action=parse&format=json'],
     httpReturnCodes: [{ min: 500, max: 500 }],

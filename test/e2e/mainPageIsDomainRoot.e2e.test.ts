@@ -32,7 +32,7 @@ await testRenders(
       // Make sure mainPageIsDomainRoot is enabled
       expect(mainPageIsDomainRoot).toBe(true)
       expect(pageSubtitle).toBeTruthy()
-      // Test if we have correctly rewritting the href from just "/"
+      // Test if we have correctly rewritten the href from just "/"
       expect(pageSubtitle.innerHTML).toBe('<div class="subpages">&lt; <bdi dir="ltr"><a href="../Minecraft_Wiki" title="Minecraft Wiki">Minecraft Wiki</a></bdi></div>')
     })
 

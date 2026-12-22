@@ -519,7 +519,7 @@ class Downloader {
       // Cope with the fact that the page we are fetching might have been moved and replaced by a redirect
       // In such a case, the download above is expected to follow the redirect so that we have proper original
       // content at original page path, but we probably need to add a redirect since new page location
-      // probably did not existed when listing pages (might have existed if the move occured during page
+      // probably did not existed when listing pages (might have existed if the move occurred during page
       // listing). The redirect we add in hence in the "opposite" direction than usual, i.e. it will redirect
       // from new location to original location. Note that only ActionParse API gives proper redirects info.
       for (const redirect of redirects) {

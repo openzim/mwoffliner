@@ -91,7 +91,7 @@ describe('mwApi', () => {
   describe('extracting title from href', () => {
     test('title with wiki', () => {
       const titleWithWiki = MediaWiki.extractPageTitleFromHref('/wiki/Hades')
-      // Title with hrefs contaning /wiki
+      // Title with hrefs containing /wiki
       expect(titleWithWiki).toEqual('Hades')
     })
 
