@@ -169,7 +169,7 @@ describe('RedisStore: pageDetailStore', () => {
   })
 
   test('overwrite existing page', async () => {
-    // if this fails this means that updates dont propogate
+    // if this fails this means that updates dont propagate
     const kvs = RedisStore.pagesStore
 
     await kvs.set('London', mockPages.London)

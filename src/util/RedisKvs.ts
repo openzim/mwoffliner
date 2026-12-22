@@ -87,7 +87,7 @@ export default class RedisKvs<T> implements RKVS<T> {
    * working in parallel.
    *
    * This function scans the underlying KVS hash for items to batch. Batch size is "around" 10 items (Redis does
-   * not garantee exact batch size for SCAN operation). For every batch retrieved, passed "func" is called with the
+   * not guarantee exact batch size for SCAN operation). For every batch retrieved, passed "func" is called with the
    * "items" retrieved.
    *
    * "numWorkers" are started in parallel, each processing a batch of items. Number of "runningWorkers" is passed to

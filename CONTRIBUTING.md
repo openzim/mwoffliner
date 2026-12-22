@@ -88,13 +88,13 @@ To run end-2-end tests without collecting coverage:
 npm run test:e2e
 ```
 
-To run a specfic test with collecting coverage:
+To run a specific test with collecting coverage:
 
 ```bash
 npm run test:pattern test/e2e/wikisource.e2e.test.ts -- --coverage
 ```
 
-To run a specfic test without collecting coverage:
+To run a specific test without collecting coverage:
 
 ```bash
 npm run test:pattern test/e2e/wikisource.e2e.test.ts
@@ -122,7 +122,7 @@ There is a pre-configured debug config for
 [VSCode](https://code.visualstudio.com/), just click on the debugging
 tab.
 
-Advices for debugging mwoffliner issues:
+Advice for debugging mwoffliner issues:
 
 1.  For pre-packaged Kiwix downloads, look at the scripts at
     https://github.com/kiwix/maintenance/tree/master/mwoffliner
