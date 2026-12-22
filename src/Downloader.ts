@@ -731,7 +731,7 @@ class Downloader {
       prop: MediaWiki.queryOpts.prop.concat(prop),
       formatversion: '2',
       redirects: followRedirects ? true : undefined,
-      // Page images are only used on the welcome page: ask for them at the size shown there
+      // Sent in the API query string: MediaWiki then returns page image URLs at the welcome page tile size
       pithumbsize: includePageimages ? MAIN_PAGE_THUMBNAIL_WIDTH : undefined,
     }
   }

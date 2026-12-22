@@ -831,12 +831,12 @@ async function execute(argv: any) {
     return indexPagePath
   }
 
-  async function updatePageThumbnail(pageDetail: any, pageTitle: string) {
+  async function updatePageThumbnail(pageDetail: any, pageTitle: string, indexPagePath: ZimPath) {
     // Already at the welcome page size, see pithumbsize in Downloader.getPageQueryOpts
     const { source } = pageDetail.thumbnail
     const path = getMediaBase(source, false)
 
-    pageDetail.internalThumbnailUrl = getRelativeFilePath('Main_Page' as ZimPath, getMediaBase(source, true))
+    pageDetail.internalThumbnailUrl = getRelativeFilePath(indexPagePath, getMediaBase(source, true))
 
     await Promise.all([FileManager.addFileToProcess(path, getPageImageFileDetail(source)), RedisStore.pagesStore.set(pageTitle, pageDetail)])
   }
@@ -846,6 +846,8 @@ async function execute(argv: any) {
 
     logger.info('Updating page thumbnails for pages')
 
+    // Image paths are relative to the welcome page listing them
+    const indexPagePath = await getIndexPath()
     let pageIndex = 0
     let pagesWithImages = 0
 
@@ -857,7 +859,7 @@ async function execute(argv: any) {
         const pageDetail = await RedisStore.pagesStore.get(pageTitle)
         if (!pageDetail || !pageDetail.thumbnail) continue
 
-        await updatePageThumbnail(pageDetail, pageTitle)
+        await updatePageThumbnail(pageDetail, pageTitle, indexPagePath)
         pagesWithImages++
       } catch {
         logger.warn(`Failed to parse thumbnail for [${pageTitle}], skipping...`)
