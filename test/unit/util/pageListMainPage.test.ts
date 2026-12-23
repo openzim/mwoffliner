@@ -2,7 +2,8 @@ import { readFileSync } from 'fs'
 import pathParser from 'path'
 import vm from 'vm'
 import { fileURLToPath } from 'url'
-import { getPageImageTileRatio, makePageImageTile } from '../../../src/util/pageListMainPage.js'
+import domino from 'domino'
+import { getPageImageTileRatio, makePageImageTile, makePageListItem } from '../../../src/util/pageListMainPage.js'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = pathParser.dirname(__filename)
@@ -40,6 +41,18 @@ describe('welcome page tiles', () => {
     expect(tile).toContain('class="item" href="Foo_bar" style="--r:1.7778"')
     expect(tile).toContain('<img loading="lazy" src="_assets_/foo.jpg" alt="" />')
     expect(tile).toContain('<figcaption>Foo_bar</figcaption>')
+  })
+})
+
+describe('welcome page list', () => {
+  test('list item renders a single anchor with a non-empty link', () => {
+    const html = makePageListItem({} as any, { title: 'Foo_bar' } as any)
+    const doc = domino.createDocument(`<ul id="list">${html}</ul>`)
+    const anchors = Array.from(doc.querySelectorAll('a')).map((a) => ({
+      href: a.getAttribute('href'),
+      text: a.textContent,
+    }))
+    expect(anchors).toEqual([{ href: 'Foo_bar', text: 'Foo_bar' }])
   })
 })
 
