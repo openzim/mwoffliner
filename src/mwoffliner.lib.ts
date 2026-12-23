@@ -419,6 +419,15 @@ async function execute(argv: any) {
     }
   }
 
+  // Listing pages can take a long time, do not even start if there is nothing left to do
+  if (dumps.every((dump) => dump.isAlreadyDone())) {
+    dumps.forEach((dump) => logger.info(`${dump.outFile} is already done, skip dumping & ZIM file generation`))
+    logger.info('All ZIM files are already done, nothing to do')
+    MediaWiki.reset()
+    await RedisStore.close()
+    return dumps
+  }
+
   const allowedContentModels = ['wikitext', ...addContentModels]
 
   logger.debug('Getting pages details')
@@ -438,13 +447,8 @@ async function execute(argv: any) {
     if (dump.langVar) logStr += ' variant=' + dump.langVar
     logStr += ` format=${dump.format || 'all'}`
     logger.info(`******************** ${logStr} ********************`)
-    let shouldSkip = false
-    try {
-      dump.checkResume()
-    } catch {
-      shouldSkip = true
-    }
-    if (shouldSkip) {
+    if (dump.isAlreadyDone()) {
+      logger.info(`${dump.outFile} is already done, skip dumping & ZIM file generation`)
       logger.info('Skipping dump')
     } else {
       // Reset FileManager for the new dump

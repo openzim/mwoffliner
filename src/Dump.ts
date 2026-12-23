@@ -1,6 +1,5 @@
 import * as pathParser from 'path'
 import { existsSync } from 'fs'
-import * as logger from './Logger.js'
 import { type Translator } from './i18n.js'
 
 interface DumpOpts {
@@ -184,14 +183,8 @@ export class Dump {
     return filename
   }
 
-  public checkResume() {
-    if (this.opts.resume) {
-      const zimPath = this.computeZimFullPath()
-      if (existsSync(zimPath)) {
-        logger.info(`${zimPath} is already done, skip dumping & ZIM file generation`)
-        throw new Error('TODO: IMPLEMENT RESUME')
-      }
-    }
+  public isAlreadyDone(): boolean {
+    return !!this.opts.resume && existsSync(this.computeZimFullPath())
   }
 
   public computeZimTags() {
