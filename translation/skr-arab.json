@@ -1,0 +1,62 @@
+{
+	"@metadata": {
+		"authors": [
+			"Tauqeerkhansurani"
+		]
+	},
+	"categoryHeaderNumerals": "0–9",
+	"categoryFileCount": {
+		"one": "ایں قسم وچ صرف تلے فائل ہے۔",
+		"other": "ایں قسم وچ تلے $t(categoryCurrentPageFileCount, {\"count\": {{curPageCount}} }) ہن، کل {{count}} وچوں۔"
+	},
+	"categoryCurrentPageFileCount": {
+		"one": "فائل ہے",
+		"other": "{{count}} فائلاں ہن"
+	},
+	"categoryMediaHeader": "قسم \"{{pageName}}\" وچ میڈیا",
+	"categoryPageCount": {
+		"one": "ایں قسم وچ صرف تلے صفحہ ہے۔",
+		"other": "ایں قسم وچ تلے $t(categoryCurrentPagePageCount, {\"count\": {{curPageCount}} }) ہن، کل {{count}} وچوں۔"
+	},
+	"categoryCurrentPagePageCount": {
+		"one": "صفحہ ہے",
+		"other": "{{count}} صفحے ہن"
+	},
+	"categoryHeader": "قسم \"{{pageName}}\" وچ صفحے",
+	"categorySubcatCount": {
+		"one": "ایں قسم دی صرف تلے ذیلی قسم ہے۔",
+		"other": "ایں قسم دیاں تلے $t(categoryCurrentPageSubcatCount, {\"count\": {{curPageCount}} }) ہن، کل {{count}} وچوں۔"
+	},
+	"categoryCurrentPageSubcatCount": {
+		"one": "ذیلی قسم",
+		"other": "{{count}} ذیلی قسماں"
+	},
+	"categoryPreviousPage": "پچھلا صفحہ",
+	"categoryNextPage": "اڳلا صفحہ",
+	"categoryNoPagination": "اڳلے آئٹم Javascript دے بغیر براؤزراں وچ نظر کائنی آندے",
+	"subcategories": "ذیلی قسماں",
+	"categoryEmpty": "<em>ایں قسم وچ ہݨ کوئی صفحے یا میڈیا کائنی۔</em>",
+	"categoryLimited": "<em>ایں قسم دا مواد صرف ZIM فائل وچ موجود صفحیاں تائیں گھٹا ݙتا ڳیا ہے۔</em>",
+	"DISCLAIMER": "ایہ صفحہ {{creator}} توں جاری کیتا ڳیا ہے۔ متن {{license}} تحت دستیاب ہے، جے ٻئی طرح نہ ݙسیا ڳیا ہووے۔ میڈیا فائلاں کیتے ٻیاں شرائط لاگو تھی سڳدیاں ہن۔",
+	"LAST_EDITED_ON": "{{date}} تے آخری تبدیلی",
+	"LICENSE_UNKNOWN": "نامعلوم لائسنس",
+	"DOWNLOAD_ERRORS_HEADING": "اوہو۔ صفحہ کائنی ملیا۔",
+	"DOWNLOAD_ERRORS_MESSAGE": "منگیا ڳیا صفحہ '{{pageTitle}}' ایں ZIM وچ دستیاب کائنی، اینکوں {{server}} توں گھنݨ ممکن کائنی ہئی۔",
+	"DOWNLOAD_ERRORS_LINE1_DELETED_PAGE": "ایہ صفحہ گھنݨ آلیاں صفحیاں دی لسٹ بݨاوݨ دے بعد پر جیہڑا ZIM تساں ݙیکھدے پئے ہو او بݨاوݨ کیتے اینکوں گھنݨ توں پہلے حذف تھی ڳیا ہئی۔",
+	"DOWNLOAD_ERRORS_LINE1_PERMISSION_DENIED": "ایں صفحے تائیں رسائی {{server}} سرور تے محدود ہے۔ اینکوں خاص اجازتاں چاہیدیاں ہن جیہڑیاں ZIM اسکریپنگ عمل دے دوران دستیاب کائنی ہوندیاں۔",
+	"DOWNLOAD_ERRORS_LINE1_CATEGORY_LOCKDOWN": "ایں صفحے تائیں رسائی {{server}} سرور تے قسم بنیاد تالے بندی نال محدود ہے۔ چاہیدیاں قسم اجازتاں ZIM اسکریپنگ عمل دے دوران دستیاب کائنی ہوندیاں۔",
+	"DOWNLOAD_ERRORS_LINE1_CLIENT_SIDE_TIMEOUT": "جݙاں جیہڑا ZIM تساں ݙیکھدے پئے ہو او بݨیا ہئی، {{server}} سرور ویلے سر ایں صفحے HTML دی تفصیل ݙیوݨ وچ ناکام تھیا۔",
+	"DOWNLOAD_ERRORS_LINE1_ACTION_PARSE_UPSTREAM_TIMEOUT": "جݙاں جیہڑا ZIM تساں ݙیکھدے پئے ہو او بݨیا ہئی، {{server}} سرور ActionParse API ایں صفحے تے عمل کریندے وقت ختم تھی ڳئی تے HTTP 504 خرابی واپس کیتی۔",
+	"DOWNLOAD_ERRORS_LINE1_ACTION_PARSE_HTML_503_ERROR": "جݙاں جیہڑا ZIM تساں ݙیکھدے پئے ہو او بݨیا ہئی، {{server}} سرور ActionParse API ایں صفحے تے عمل کریندے HTTP 503 خرابی پیدا کیتی۔",
+	"DOWNLOAD_ERRORS_LINE1_ACTION_PARSE_BAD_REVISION_ERROR": "جݙاں جیہڑا ZIM تساں ݙیکھدے پئے ہو او بݨیا ہئی، {{server}} سرور ActionParse API غیر متوقع خراب نظرثانی خرابی پیدا کیتی۔",
+	"DOWNLOAD_ERRORS_LINE1_ACTION_PARSE_UNREACHABLE_EXCEPTION_ERROR": "جݙاں جیہڑا ZIM تساں ݙیکھدے پئے ہو او بݨیا ہئی، {{server}} سرور ActionParse API ناقابل رسائی استثنا خرابی پیدا کیتی۔",
+	"DOWNLOAD_ERRORS_LINE1_ACTION_PARSE_INVARIANT_EXCEPTION_ERROR": "جݙاں جیہڑا ZIM تساں ݙیکھدے پئے ہو او بݨیا ہئی، {{server}} سرور ActionParse API غیر متبدل استثنا خرابی پیدا کیتی۔",
+	"DOWNLOAD_ERRORS_LINE1_ACTION_PARSE_PARSOID_RESOURCE_LIMIT_EXCEEDED": "جݙاں جیہڑا ZIM تساں ݙیکھدے پئے ہو او بݨیا ہئی، {{server}} سرور ActionParse API Parsoid وسیلہ حد توں ودھݨ نال جڑی خرابی پیدا کیتی۔",
+	"DOWNLOAD_ERRORS_LINE1_ACTION_PARSE_GENERIC_INTERNAL_API_ERROR": "جݙاں جیہڑا ZIM تساں ݙیکھدے پئے ہو او بݨیا ہئی، {{server}} سرور ActionParse API ایں صفحے HTML دی تفصیل ݙیندے اندرونی API خرابی پیدا کیتی۔",
+	"DOWNLOAD_ERRORS_LINE1_ACTION_PARSE_INTERNAL_API_TYPE_ERROR": "جݙاں جیہڑا ZIM تساں ݙیکھدے پئے ہو او بݨیا ہئی، {{server}} سرور ActionParse API ایں صفحے HTML دی تفصیل ݙیندے اندرونی API قسم خرابی پیدا کیتی۔",
+	"DOWNLOAD_ERRORS_LINE1_ACTION_PARSE_INVALID_ARGUMENT_EXCEPTION_ERROR": "جݙاں جیہڑا ZIM تساں ݙیکھدے پئے ہو او بݨیا ہئی، {{server}} سرور ActionParse API ایں صفحے HTML دی تفصیل ݙیندے دلیل استثنا خرابی پیدا کیتی۔",
+	"DOWNLOAD_ERRORS_LINE1_ACTION_PARSE_TRUNCATED_RESPONSE": "جݙاں جیہڑا ZIM تساں ݙیکھدے پئے ہو او بݨیا ہئی، {{server}} سرور ActionParse API ایں صفحے HTML دی تفصیل ݙیوݨ وچ ناکام تھئی کیوں جو ایہ صفحہ ٻہوں وݙا ہے۔ کہیں کوں ایں صفحے کوں چھوٹے صفحیاں وچ ونڈݨا چاہیدا ہے۔",
+	"DOWNLOAD_ERRORS_LINE1_ACTION_PARSE_EMPTY_500_RESPONSE": "جݙاں جیہڑا ZIM تساں ݙیکھدے پئے ہو او بݨیا ہئی، {{server}} سرور ActionParse API ایں صفحے HTML دی تفصیل ݙیوݨ وچ ناکام تھئی تے خالی جواب واپس کیتا۔",
+	"DOWNLOAD_ERRORS_LINE2": "غائب صفحے دی جاء او پلیس ہولڈر صفحہ گھدا ڳیا جیہڑا تساں ہݨ ݙیکھدے پئے ہو۔",
+	"DOWNLOAD_ERRORS_LINE3": "امید کروں جو مسئلہ {{server}} سرور تے حل تھی ویسی تے ساݙے ایں ZIM دے اڳلے نسخے وچ ایہ صفحہ ہوسی۔"
+}
