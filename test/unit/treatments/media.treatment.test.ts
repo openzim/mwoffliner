@@ -240,6 +240,7 @@ describe('MediaTreatment', () => {
       const sources: any[] = Array.from(videoEl.querySelectorAll('source'))
       const sourceUrl = sources[0].getAttribute('src')
 
+      expect(videoEl.getAttribute('resource')).toBe('./File:S6-Dendritic_Cells_with_Conidia_in_Collagen.ogv')
       // Video poster correctly re-written
       expect(videoPosterUrl).toEqual('./_assets_/0c70a452f799bfe840676ee341124611/S6-Dendritic_Cells_with_Conidia_in_Collagen.ogv.jpg')
       // Source src correctly re-written

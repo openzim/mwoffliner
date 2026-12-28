@@ -303,7 +303,6 @@ export abstract class Renderer {
       if (posterUrl) {
         videoEl.setAttribute('poster', newVideoPosterUrl)
       }
-      videoEl.removeAttribute('resource')
 
       // eslint-disable-next-line no-prototype-builtins
       if (!srcCache.hasOwnProperty(videoPosterUrl)) {
