@@ -79,7 +79,7 @@ Since most wikis have adapted their content to their skin (and vice versa), it i
 
 Skin detection is automated in mwoffliner for now (see https://github.com/openzim/mwoffliner/issues/2213).
 
-For now, only `vector` (legacy) and `vector-2022` are supported, and only with ActionParse renderer. Only `vector-2022` is the truly responsive skin, providing ultimate rendering on mostly all screen sizes.
+For now, only `vector` (legacy), `vector-2022`, `minerva` and `citizen` are supported, and only with ActionParse renderer. Only `vector-2022` is the truly responsive skin, providing ultimate rendering on mostly all screen sizes.
 
 With ActionParse renderer, other skins have a `fallback` skin implemented in the scraper. This means that the scraper will render the page HTML inside an HTML structure which looks like an expected structure (which comes from `vector` legacy). The consequence is that if the skins uses only page HTML structure to attach CSS rules or JS code, then everything will render fine. If the skins uses HTML structures coming from the "surrounding HTML" (headers, ...) then things will not apply 100% correctly.
 

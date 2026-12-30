@@ -5,7 +5,14 @@ import * as logger from '../Logger.js'
 import { config } from '../config.js'
 import { genCanonicalLink, genHeaderScript, genHeaderCSSLink, getRelativeFilePath, jsonStringify, replaceSafe } from '../util/misc.js'
 import MediaWiki from '../MediaWiki.js'
-import { htmlVectorLegacyTemplateCode, htmlVector2022TemplateCode, htmlMinervaTemplateCode, htmlFallbackTemplateCode, javaScriptTemplateCode } from '../Templates.js'
+import {
+  htmlVectorLegacyTemplateCode,
+  htmlVector2022TemplateCode,
+  htmlMinervaTemplateCode,
+  htmlCitizenTemplateCode,
+  htmlFallbackTemplateCode,
+  javaScriptTemplateCode,
+} from '../Templates.js'
 import Downloader, { DownloadError } from '../Downloader.js'
 import { customCssUrlToFilename, customJsUrlToFilename } from '../util/customCssJs.js'
 import Gadgets from '../Gadgets.js'
@@ -39,7 +46,7 @@ export class ActionParseRenderer extends Renderer {
     super()
     if (this.#staticFilesList.size === 0) {
       this.#staticFilesList.add('external-link.svg')
-      if (['vector', 'vector-2022'].includes(MediaWiki.skin)) {
+      if (['vector', 'vector-2022', 'citizen'].includes(MediaWiki.skin)) {
         this.#staticFilesList.add(`${MediaWiki.skin}.css`)
       }
     }
@@ -50,7 +57,9 @@ export class ActionParseRenderer extends Renderer {
           ? htmlVector2022TemplateCode
           : MediaWiki.skin === 'minerva'
             ? htmlMinervaTemplateCode
-            : htmlFallbackTemplateCode
+            : MediaWiki.skin === 'citizen'
+              ? htmlCitizenTemplateCode
+              : htmlFallbackTemplateCode
     if (this.#htmlTemplateCode === htmlFallbackTemplateCode) {
       logger.warn(`Unsupported skin ${MediaWiki.skin}, using fallback template to display pages.`)
     }
@@ -182,6 +191,11 @@ export class ActionParseRenderer extends Renderer {
     const jsDependenciesList = data.parse.modules.filter((oneJsDep: string) => {
       return !oneJsDep.startsWith('user')
     })
+
+    // Citizen loads its color tokens in a hook which does not run on API calls
+    if (MediaWiki.skin === 'citizen') {
+      styleDependenciesList.push('skins.citizen.tokens')
+    }
 
     // Preload jquery.tablesorter for mediawiki.page.ready
     if (data.parse.text.includes('sortable')) {

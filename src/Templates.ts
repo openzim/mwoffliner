@@ -28,6 +28,10 @@ const htmlMinervaTemplateCode = () => {
   return readTemplate(config.output.templates.pageMinerva)
 }
 
+const htmlCitizenTemplateCode = () => {
+  return readTemplate(config.output.templates.pageCitizen)
+}
+
 const htmlFallbackTemplateCode = () => {
   return readTemplate(config.output.templates.pageFallback)
 }
@@ -47,6 +51,7 @@ export {
   htmlVectorLegacyTemplateCode,
   htmlVector2022TemplateCode,
   htmlMinervaTemplateCode,
+  htmlCitizenTemplateCode,
   htmlFallbackTemplateCode,
   htmlRedirectTemplateCode,
   javaScriptTemplateCode,
