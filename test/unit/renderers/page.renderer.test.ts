@@ -37,4 +37,33 @@ describe('Renderers', () => {
       )
     })
   })
+
+  describe('test ActionParse renderer with Citizen skin', () => {
+    const initialSkin = MediaWiki.skin
+
+    beforeAll(() => {
+      MediaWiki.skin = 'citizen'
+    })
+
+    afterAll(() => {
+      MediaWiki.skin = initialSkin
+      jest.restoreAllMocks()
+    })
+
+    it('adds color tokens which are not returned by the API', async () => {
+      jest.spyOn(Downloader, 'getJSON').mockResolvedValue({
+        parse: { text: '', headhtml: '', modules: [], modulestyles: ['skins.citizen.styles'], jsconfigvars: {}, redirects: [] },
+      })
+      const pageTitle = 'foo' as PageTitle
+      const { moduleDependencies } = await new ActionParseRenderer().download({ pageTitle, pageUrl: 'https://localhost', pageDetail: { title: pageTitle } })
+      expect(moduleDependencies.styleDependenciesList).toEqual(expect.arrayContaining(['skins.citizen.styles', 'skins.citizen.tokens']))
+    })
+
+    it('uses Citizen page structure', () => {
+      const moduleDependencies = { jsConfigVars: {}, jsDependenciesList: [], styleDependenciesList: [], needsMathJax: false }
+      const page = new ActionParseRenderer().templatePage('skin-citizen', '', false, moduleDependencies, 'foo' as ZimPath)
+      expect(page.querySelector('.citizen-page-container .citizen-page-header #firstHeading')).toBeTruthy()
+      expect(page.querySelector('.citizen-page-container .citizen-body-container .citizen-body #mw-content-text')).toBeTruthy()
+    })
+  })
 })

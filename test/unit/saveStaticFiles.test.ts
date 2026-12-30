@@ -13,7 +13,7 @@ describe('saveStaticFiles', () => {
     MediaWiki.reset()
   })
 
-  for (const skin of ['vector', 'vector-2022', 'fandomdesktop']) {
+  for (const skin of ['vector', 'vector-2022', 'citizen', 'fandomdesktop']) {
     test(`Compare ${skin} skin static files list`, async () => {
       MediaWiki.skin = skin
       const desktopAndCommonStaticFiles = new Set([
@@ -24,6 +24,7 @@ describe('saveStaticFiles', () => {
         'footer.css',
         ...(skin === 'vector' ? ['vector.css'] : []),
         ...(skin === 'vector-2022' ? ['vector-2022.css'] : []),
+        ...(skin === 'citizen' ? ['citizen.css'] : []),
         'external-link.svg',
       ])
 

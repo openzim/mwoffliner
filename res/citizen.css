@@ -1,0 +1,4 @@
+/* Do not reserve space for the site header, which is not part of the ZIM */
+.citizen-page-container {
+  padding: 0;
+}

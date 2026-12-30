@@ -112,6 +112,7 @@ const config = {
       pageVectorLegacy: './templates/pageVectorLegacy.html',
       pageVector2022: './templates/pageVector2022.html',
       pageMinerva: './templates/pageMinerva.html',
+      pageCitizen: './templates/pageCitizen.html',
       pageFallback: './templates/pageFallback.html',
 
       javaScript: './templates/javaScript.html',
