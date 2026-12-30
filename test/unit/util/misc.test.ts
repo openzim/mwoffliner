@@ -1,4 +1,4 @@
-import { getRelativeFilePath, getSizeFromUrl, truncateUtf8Bytes, truncateZimEntryTitleWords } from '../../../src/util/misc.js'
+import { getRelativeFilePath, getSizeFromUrl, jsonStringify, truncateUtf8Bytes, truncateZimEntryTitleWords } from '../../../src/util/misc.js'
 
 describe('miscelenaous utility functions tests', () => {
   const truncateUtf8BytesCases = [
@@ -79,5 +79,14 @@ describe('miscelenaous utility functions tests', () => {
   ]
   test.each(getRelativeFilePathCases)('getRelativeFilePath(%p, %p)', (parentPagePath, fileBase, expected) => {
     expect(getRelativeFilePath(parentPagePath as ZimPath, fileBase as string)).toBe(expected)
+  })
+
+  const jsonStringifyCases = ['"Weird Al" Yankovic', 'AC\\DC', 'first line\nsecond line', '</script>&\u2028\u2029']
+  test.each(jsonStringifyCases)('jsonStringify keeps the value of %j', (value) => {
+    expect(JSON.parse(jsonStringify({ value }))).toEqual({ value })
+  })
+
+  test('jsonStringify escapes characters which are unsafe in inline scripts', () => {
+    expect(jsonStringify('</script>&\u2028\u2029')).toBe('"\\u003C/script\\u003E\\u0026\\u2028\\u2029"')
   })
 })
