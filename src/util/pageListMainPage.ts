@@ -9,7 +9,7 @@ const MAX_TILE_RATIO = 2
 const DEFAULT_TILE_RATIO = 4 / 3
 
 export function makePageListItem(dump: Dump, page: PageDetail) {
-  return `<li><a href="${encodePageTitleForZimHtmlUrl(page.title)}">${page.title || ''}<a></li>\n`
+  return `<li><a href="${encodePageTitleForZimHtmlUrl(page.title)}">${page.title || ''}</a></li>\n`
 }
 
 /** Width / height of the welcome page tile, clamped and rounded to 4 decimals */
