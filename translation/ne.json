@@ -1,0 +1,62 @@
+{
+	"@metadata": {
+		"authors": [
+			"सरोज कुमार ढकाल"
+		]
+	},
+	"categoryHeaderNumerals": "09",
+	"categoryFileCount": {
+		"one": "यो श्रेणीमा निम्न फाइलहरू मात्र छन्।",
+		"other": "यो श्रेणीमा रहेका निम्न $t(categoryCurrentPageFileCount, {\"count\": {{curPageCount}} }) {{count}} को जम्मा मध्ये ।"
+	},
+	"categoryCurrentPageFileCount": {
+		"one": "file is",
+		"other": "{{count}} files are"
+	},
+	"categoryMediaHeader": "\"{{pageName}}\" कोटिमा मिडिया",
+	"categoryPageCount": {
+		"one": "यो श्रेणीमा निम्न पृष्ठहरू मात्र छन्।",
+		"other": "यो श्रेणीमा निम्न $t(categoryCurrentPagePageCount, {\"count\": {{curPageCount}} }) छन्, जसमा {{count}} जम्मा छ।"
+	},
+	"categoryCurrentPagePageCount": {
+		"one": "page is",
+		"other": "{{count}} pages are"
+	},
+	"categoryHeader": "\"{{pageName}}\" श्रेणीमा भएका पृष्ठहरू",
+	"categorySubcatCount": {
+		"one": "यो श्रेणीमा निम्न उपश्रेणीहरू मात्र छन्।",
+		"other": "यो श्रेणीमा निम्न $t(categoryCurrentPageSubcatCount, {\"count\": {{curPageCount}} }), {{count}} जम्मा भन्दा बाहिर छन्।"
+	},
+	"categoryCurrentPageSubcatCount": {
+		"one": "उपश्रेणी",
+		"other": "{{count}} उपश्रेणीहरू"
+	},
+	"categoryPreviousPage": "अघिल्लो पृष्ठ",
+	"categoryNextPage": "पछिल्लो पृष्ठ",
+	"categoryNoPagination": "पछिल्ला वस्तुहरू जाभास्क्रिप्ट बिना ब्राउजरहरूमा दृश्यात्मक छैनन्",
+	"subcategories": "उपश्रेणीहरू",
+	"categoryEmpty": "<em>यो वर्गमा हाल कुनै पृष्ठ वा मिडिया छैन ।</em>",
+	"categoryLimited": "<em>यो वर्ग सामग्री ZIM फाइलमा समाविष्ट पृष्ठहरूमा मात्र सीमित गरिएको छ ।</em>",
+	"DISCLAIMER": "यो पृष्ठ {{creator}} बाट जारी गरिएको हो। अन्यथा उल्लेख नभएसम्म पाठ {{license}} अन्तर्गत उपलब्ध छ। मिडिया फाइलहरूका लागि थप शर्तहरू लागू हुन सक्छन्।",
+	"LAST_EDITED_ON": "{{date}} मा अन्तिम सम्पादन",
+	"LICENSE_UNKNOWN": "एउटा अज्ञात लाइसेन्स",
+	"DOWNLOAD_ERRORS_HEADING": "ओहो. पृष्ठ फेला परेन ।",
+	"DOWNLOAD_ERRORS_MESSAGE": "अनुरोध गरिएको पृष्ठ '{{pageTitle}}' यस ZIM भित्र उपलब्ध छैन, यसलाई {{server}} बाट पुन: प्राप्त गर्न सम्भव थिएन।",
+	"DOWNLOAD_ERRORS_LINE1_DELETED_PAGE": "हामीले पुन: प्राप्त गर्नका लागि पृष्ठहरूको सूची कम्पाइल गरेपछि यो पृष्ठ मेटाइएको थियो तर हामीले तपाईँले ब्राउज गरेको ZIM निर्माण गर्न यसलाई तान्नु अघि।",
+	"DOWNLOAD_ERRORS_LINE1_PERMISSION_DENIED": "यो पृष्ठको पहुँच {{server}} सर्भरमा प्रतिबन्धित छ। यसलाई विशेष अनुमतिहरू चाहिन्छ जुन ZIM स्क्र्यापिङ प्रक्रियामा उपलब्ध छैन।",
+	"DOWNLOAD_ERRORS_LINE1_CATEGORY_LOCKDOWN": "{{server}} सर्भरमा श्रेणी-आधारित ताल्चाद्वारा यस पृष्ठमा पहुँच प्रतिबन्धित छ। ZIM स्क्र्यापिङ प्रक्रियाको अवधिमा आवश्यक श्रेणी अनुमतिहरू उपलब्ध छैनन्।",
+	"DOWNLOAD_ERRORS_LINE1_CLIENT_SIDE_TIMEOUT": "जब तपाईँले ब्राउज गरिरहनु भएको ZIM निर्माण भयो, {{server}} सर्भरले यस पृष्ठ HTML को बारेमा समयमै जानकारी दिन असफल भयो।",
+	"DOWNLOAD_ERRORS_LINE1_ACTION_PARSE_UPSTREAM_TIMEOUT": "जब तपाईँले ब्राउज गरिरहनु भएको ZIM निर्माण भयो, {{server}} सर्भर ActionParse API ले यो पृष्ठ प्रशोधन गर्दा समय समाप्त गर्यो र HTTP 504 त्रुटि फर्कायो ।",
+	"DOWNLOAD_ERRORS_LINE1_ACTION_PARSE_HTML_503_ERROR": "जब तपाईँले ब्राउज गरिरहनु भएको ZIM निर्माण भयो, {{server}} सर्भर ActionParse API ले यो पृष्ठ HTML को बारेमा विवरण दिँदा एउटा HTTP 503 त्रुटि उत्पन्न गर्यो।",
+	"DOWNLOAD_ERRORS_LINE1_ACTION_PARSE_BAD_REVISION_ERROR": "जब तपाईँले ब्राउज गरिरहनु भएको ZIM निर्माण भयो, {{server}} सर्भर ActionParse API ले यस पृष्ठ HTML को बारेमा विवरण दिँदा एउटा अनपेक्षित खराब संशोधन आईडी त्रुटि उत्पन्न गर्यो।",
+	"DOWNLOAD_ERRORS_LINE1_ACTION_PARSE_UNREACHABLE_EXCEPTION_ERROR": "जब तपाईँले ब्राउज गरिरहनु भएको ZIM निर्माण भयो, {{server}} सर्भर ActionParse API ले यस पृष्ठ HTML को बारेमा विवरण दिँदा एउटा अप्राप्य अपवाद त्रुटि उत्पन्न गर्यो।",
+	"DOWNLOAD_ERRORS_LINE1_ACTION_PARSE_INVARIANT_EXCEPTION_ERROR": "जब तपाईँले ब्राउज गरिरहनु भएको ZIM निर्माण भयो, {{server}} सर्भर ActionParse API ले यस पृष्ठ HTML को बारेमा विवरण दिँदा एउटा अपरिवर्तनीय अपवाद त्रुटि उत्पन्न गर्यो।",
+	"DOWNLOAD_ERRORS_LINE1_ACTION_PARSE_PARSOID_RESOURCE_LIMIT_EXCEEDED": "जब तपाईँले ब्राउज गरिरहनु भएको ZIM निर्माण गरिएको थियो, {{server}} सर्भर ActionParse API ले यो पृष्ठ HTML को बारेमा विवरण दिँदा Parsoid स्रोत सीमामा लिङ्क गरिएको त्रुटि बढायो।",
+	"DOWNLOAD_ERRORS_LINE1_ACTION_PARSE_GENERIC_INTERNAL_API_ERROR": "जब तपाईँले ब्राउज गरिरहनु भएको ZIM निर्माण भयो, {{server}} सर्भर ActionParse API ले यस पृष्ठ HTML को बारेमा विवरण दिँदा आन्तरिक API त्रुटि उठायो।",
+	"DOWNLOAD_ERRORS_LINE1_ACTION_PARSE_INTERNAL_API_TYPE_ERROR": "जब तपाईँले ब्राउज गरिरहनु भएको ZIM निर्माण भयो, {{server}} सर्भर ActionParse API ले यस पृष्ठ HTML को बारेमा विवरण दिँदा आन्तरिक API प्रकारको त्रुटि उठायो।",
+	"DOWNLOAD_ERRORS_LINE1_ACTION_PARSE_INVALID_ARGUMENT_EXCEPTION_ERROR": "जब तपाईँले ब्राउज गरिरहनु भएको ZIM निर्माण भयो, {{server}} सर्भर ActionParse API ले यस पृष्ठ HTML को बारेमा विवरण दिँदा एउटा तर्क अपवाद त्रुटि उठायो।",
+	"DOWNLOAD_ERRORS_LINE1_ACTION_PARSE_TRUNCATED_RESPONSE": "जब तपाईँले ब्राउज गरिरहनु भएको ZIM निर्माण भयो, {{server}} सर्भर ActionParse API ले यस पृष्ठ HTML को बारेमा विस्तृत जानकारी दिन असफल भयो किनभने यो पृष्ठ धेरै ठूलो छ। कसैले यो पृष्ठ {{server}} सर्भरमा धेरै साना पृष्ठहरूमा विभाजन गर्नुपर्छ।",
+	"DOWNLOAD_ERRORS_LINE1_ACTION_PARSE_EMPTY_500_RESPONSE": "जब तपाईँले ब्राउज गर्नुभएको ZIM निर्माण भयो, {{server}} सर्भर ActionParse API ले खाली प्रतिक्रिया फर्काउने यस पृष्ठ HTML को बारेमा विवरण दिन असफल भयो।",
+	"DOWNLOAD_ERRORS_LINE2": "हराइरहेको पृष्ठलाई तपाईँले अहिले देखिरहनु भएको प्लेसहोल्डर पृष्ठले प्रतिस्थापन गरेको छ ।",
+	"DOWNLOAD_ERRORS_LINE3": "यो समस्या {{server}} सर्भरमा समाधान हुनेछ र हाम्रो ZIM को अर्को संस्करणमा यो पृष्ठ समावेश हुनेछ भन्ने आशा गरौँ।"
+}
